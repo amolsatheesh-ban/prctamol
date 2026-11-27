@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>prctamol</title>
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); transition: background .5s; }
+    html { --bg: #000; --fg: #fff; }
+    html[data-theme="light"] { --bg: #f4f3ef; --fg: #111; }
+    html[data-theme="light"] .ask { color: #333; }
+    canvas { position: fixed; inset: 0; display: block; cursor: pointer; z-index: 2; }
+    /* the wordmark: two clipped boxes whose inner edges are the pill's edges. The letters wait
+       under the pill and slide out on reveal; the canvas (with the pill) sits on top of them. */
+    .wm { position: fixed; z-index: 3; mix-blend-mode: difference; top: var(--cy, 50%); overflow: hidden; line-height: 1;
+      font: 500 var(--wm-size, 64px)/1 Indivisible, "SF Pro Display", -apple-system, Inter, "Segoe UI", sans-serif; color: #f2f2f2;
+      transform: translateY(calc(-50% + var(--wm-nudge, 0px))); white-space: nowrap; padding: .12em 0; }
+    .wm.l { right: calc(100vw - var(--cx, 50vw) + var(--pr, 23px) + var(--wm-gap, 4px)); }
+    .wm.r { left: calc(var(--cx, 50vw) + var(--pr, 23px) + var(--wm-gap, 4px)); }
+    /* white text with difference blending: white on black, inverted where the ripple's light passes behind it */
+    .wm span { display: inline-block; transition: transform var(--wm-dur, .9s) cubic-bezier(.16, 1, .3, 1); }
+    .wm.l span { transform: translateX(105%); }
+    .wm.r span { transform: translateX(-105%); }
+    .reveal .wm span { transform: none; }
+    /* "Sick?" leaves by sliding down out of its own clip (no fade) */
+    .askw { position: fixed; z-index: 3; mix-blend-mode: difference; left: 50%; top: calc(50% + 70px); transform: translateX(-50%); overflow: hidden; padding: 0 .2em .15em; }
+    .askw .ask { position: static; transform: none; display: block; transition: opacity .22s ease-out; }
+    .reveal .askw .ask { opacity: 0; }   /* his call: a quick fade here, not a slide */
+    /* "Sick?" under the pill: his Figma frame, Indivisible Light 20 px (falls back if not installed) */
+    .ask {
+      position: fixed; left: 50%; top: calc(50% + 70px); transform: translateX(-50%); margin: 0;
+      font: 300 20px/1 Indivisible, "SF Pro Display", -apple-system, Inter, "Segoe UI", sans-serif; color: #cfcfcf;
+      letter-spacing: .01em; pointer-events: none; user-select: none;
+    }
+    /* ---- frame 3 (Figma 2169:219, 1280 x 832, scaled to fit with --s) */
+    .f3 { position: fixed; z-index: 3; pointer-events: none; color: var(--fg); font-family: Indivisible, "SF Pro Display", -apple-system, Inter, "Segoe UI", sans-serif; }
+    .f3 > * { transition: filter var(--f3-dur, .9s) ease, opacity var(--f3-dur, .9s) ease, transform var(--f3-dur, .9s) cubic-bezier(.16, 1, .3, 1); }
+    html:not(.final) .f3 > * { filter: blur(var(--f3-blur, 24px)); opacity: 0; transform: scale(1.04); }
+    .instant .f3 > *, .instant .wm span { transition: none !important; }
+    .f3.mid { left: 50%; top: 50%; width: 1280px; height: 832px; transform: translate(-50%, -50%) scale(var(--s, 1)); }
+    .f3 h1 { position: absolute; left: 0; right: 0; top: 340px; margin: 0; text-align: center; font-size: 64px; font-weight: 400; line-height: 45px; letter-spacing: -1.28px; mix-blend-mode: difference; }
+    .f3 h1 em { font-weight: 600; font-style: italic; }
+    .f3 .by { position: absolute; left: 0; right: 0; top: 410px; text-align: center; font-size: 12px; line-height: 8px; }
+    .f3.mid > * { transition-delay: .25s; } .f3.mid > .by { transition-delay: .4s; }
+    .f3.edge { inset: 0; font-size: calc(14px * var(--s, 1)); font-weight: 500; }
+    .f3.edge > * { position: absolute; transition-delay: .55s; }
+    .f3 .nl { left: calc(50px * var(--s, 1)); top: calc(40px * var(--s, 1)); }
+    .f3 .nr { right: calc(54px * var(--s, 1)); top: calc(40px * var(--s, 1)); }
+    .f3 .tog { pointer-events: auto; cursor: pointer; left: 50%; top: calc(30px * var(--s, 1)); width: calc(61px * var(--s, 1)); height: calc(29px * var(--s, 1)); margin-left: calc(-30.5px * var(--s, 1)); border-radius: 36px; background: linear-gradient(90deg, rgb(69 176 255), rgb(105 41 153)); }
+    .f3 .dot { left: calc(68px * var(--s, 1)); bottom: calc(62px * var(--s, 1)); width: calc(72px * var(--s, 1)); height: calc(72px * var(--s, 1)); border-radius: 50%; background: #d9d9d9; }
+    .f3 .num { right: calc(53px * var(--s, 1)); bottom: calc(57px * var(--s, 1)); }
+    /* the cursor pills: picker row under the headline (frame px, scaled with the frame) */
+    .f3 .picker { position: absolute; left: 0; right: 0; top: calc(532px - var(--pick, 64px) / 2); display: flex; justify-content: center; gap: var(--pick-gap, 24px); pointer-events: auto; }
+    .pick { position: relative; width: var(--pick, 64px); height: var(--pick, 64px); padding: 0; border: 0; background: none; cursor: pointer;
+      transition: transform .35s cubic-bezier(.3, 1.6, .5, 1); }
+    .pick canvas { position: absolute; left: -30%; top: -30%; width: 160%; height: 160%; pointer-events: none; }
+    .pick:hover { transform: translateY(-6px) scale(1.08); }
+    .pick.on { transform: translateY(-10px) scale(1.12); }
+    .pick::after { content: ""; position: absolute; left: 30%; right: 30%; bottom: -14px; height: 3px; border-radius: 3px; background: var(--fg); transform: scaleX(0); transition: transform .3s; }
+    .pick.on::after { transform: none; }
+    .draw { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 1; pointer-events: none; }   /* under the 3D (pills and cursor stay on top) */
+    .pill-cursor-on, .pill-cursor-on * { cursor: none !important; }
+    .cursor-layer { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 2147483000; pointer-events: none; }
+    /* arrows either side of the object row */
+    .car-arrow { position: absolute; top: calc(var(--arc-y, 260px) - 24px); width: 48px; height: 48px; border-radius: 50%; pointer-events: auto;
+      border: 1px solid color-mix(in srgb, var(--fg) 22%, transparent); background: color-mix(in srgb, var(--fg) 6%, transparent);
+      color: var(--fg); font: 300 30px/1 Indivisible, "SF Pro Display", sans-serif; padding-bottom: 4px;
+      backdrop-filter: blur(10px); transition: transform .25s cubic-bezier(.3, 1.6, .5, 1), background .2s; }
+    .car-arrow:hover { transform: scale(1.12); background: color-mix(in srgb, var(--fg) 14%, transparent); }
+    .car-arrow:active { transform: scale(.94); }
+    .car-arrow { transform: scale(calc(1 - var(--away, 0))); }   /* the arrows shrink away with the picker */
+    .car-arrow.prev { left: calc(640px - var(--car-reach, 420px) - 24px); }
+    .car-arrow.next { left: calc(640px + var(--car-reach, 420px) - 24px); }
+    /* the wordmark leaves the same way: blurring out as the hero blurs in */
+    .wm { transition: filter var(--f3-dur, .9s) ease, opacity var(--f3-dur, .9s) ease; }
+    .final .wm { filter: blur(var(--f3-blur, 24px)); opacity: 0; }
+    /* one page, two sections: the hero (#stage) and the work (#work) below it. A scroll slides both up. */
+    #stage { position: fixed; inset: 0; will-change: transform; }
+    #work { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; border: 0; z-index: 5; transform: translateY(100vh);
+      will-change: transform; pointer-events: none; background: transparent; }
+    .atwork #work { pointer-events: auto; }   /* the work takes the wheel only once it is fully in place */
+    .atwork .tune, .atwork .tune-btn { display: none !important; }
+    #stickers { position: fixed; left: 0; right: 0; top: 0; height: 50vh; z-index: 4; transform: translateY(100vh); will-change: transform; background: var(--bg); }
+    #stickers .stk-gl { position: absolute; inset: 0; }
+    #stickers .stk-gl canvas { position: absolute; inset: 0; z-index: auto; cursor: inherit; }
+    .stk-label { position: absolute; left: calc(50px * var(--s, 1)); top: 0; z-index: 1; color: var(--fg); opacity: .6;
+      font: 500 calc(14px * var(--s, 1)) Indivisible, "SF Pro Display", -apple-system, Inter, sans-serif; letter-spacing: .02em; }
+    /* hero v2: the illustration (under the drawing), the side stickers, the badge slot, the theme button */
+    .hero-art { position: absolute; z-index: 0; height: auto; pointer-events: none; user-select: none; transition: filter var(--f3-dur, .9s) ease, opacity var(--f3-dur, .9s) ease, transform var(--f3-dur, .9s) cubic-bezier(.16, 1, .3, 1); }
+    html:not(.final) .hero-art { filter: blur(var(--f3-blur, 24px)); opacity: 0; transform: translateY(40px); }
+    .hero-stk { position: fixed; inset: 0; z-index: 3; pointer-events: none; }
+    .hero-stk canvas { position: absolute; inset: 0; }
+    html:not(.final) .hero-stk { visibility: hidden; }
+    .badge-hot { position: fixed; z-index: 2147483001; left: 50%; top: calc(44px * var(--s, 1) - 22px); width: 44px; height: 44px; margin-left: -22px; border-radius: 50%; cursor: pointer; pointer-events: none; }
+    .theme-btn { position: fixed; z-index: 6; top: calc(28px * var(--s, 1)); right: calc(54px * var(--s, 1) + 84px); width: 30px; height: 30px; border-radius: 50%; cursor: pointer;
+      border: 1px solid color-mix(in srgb, var(--fg) 25%, transparent); background: linear-gradient(90deg, var(--fg) 50%, transparent 50%); }
+    html:not(.final) .theme-btn, .atwork .theme-btn { display: none; }
+    /* page: a faint dotted ground on every section */
+    body { background-image: radial-gradient(color-mix(in srgb, var(--fg) 14%, transparent) 1px, transparent 1.4px); background-size: 22px 22px; }
+    #stickers { background: transparent; }
+    /* a soft blur behind the nav, fading down from the top edge */
+    .top-blur { position: fixed; left: 0; right: 0; top: 0; height: calc(150px * var(--s, 1)); z-index: 7; pointer-events: none;
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      background: linear-gradient(var(--bg), color-mix(in srgb, var(--bg) 0%, transparent));
+      -webkit-mask: linear-gradient(#000 35%, transparent); mask: linear-gradient(#000 35%, transparent); }
+    html:not(.final) .top-blur { display: none; }
+    /* the nav bar: pinned on top of every section, above the blur */
+    .navbar { position: fixed; inset: 0 0 auto 0; height: 0; z-index: 2147483000; font: 500 calc(14px * var(--s, 1)) Indivisible, "SF Pro Display", -apple-system, Inter, sans-serif; }
+    .navbar a { position: absolute; top: calc(40px * var(--s, 1)); color: var(--fg); text-decoration: none; }
+    .navbar .nl { left: calc(50px * var(--s, 1)); } .navbar .nr { right: calc(54px * var(--s, 1)); }
+    html:not(.final) .navbar { display: none; }
+    .draw-all { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 8; pointer-events: none; }
+    /* the nav: the pill sits in the centre on the _prctamol line; hovering it opens four options */
+    .nav-menu { position: fixed; z-index: 2147483001; left: 50%; top: calc(47px * var(--s, 1)); transform: translate(-50%, -50%);
+      display: flex; align-items: center; gap: 18px; pointer-events: none;
+      font: 500 calc(14px * var(--s, 1)) Indivisible, "SF Pro Display", -apple-system, Inter, sans-serif; }
+    .nav-menu .badge-hot { position: static; width: 52px; height: 44px; margin: 0; pointer-events: none; }
+    .nav-on .nav-menu .badge-hot { pointer-events: auto; }
+    /* the options wait behind the pill and slide out to their places */
+    .nav-menu a { position: relative; z-index: 0; color: var(--fg); text-decoration: none; padding: 8px 6px; transform: translateX(var(--from, 0)) scale(.25);
+      transition: transform .45s cubic-bezier(.3, 1.4, .5, 1); }
+    .nav-menu a[data-go="resume"] { --from: 150px; } .nav-menu a[data-go="home"] { --from: 70px; }
+    .nav-menu a[data-go="works"] { --from: -70px; } .nav-menu a[data-go="contact"] { --from: -150px; }
+    html:not(.nav-on) .nav-menu a { visibility: hidden; }
+    .nav-on .nav-menu:hover a { transform: none; pointer-events: auto; }
+    .nav-menu a:hover { text-decoration: underline; }
+    .nav-menu a.soon::after { content: " · soon"; opacity: .5; }
+  </style>
+  <script type="importmap">
+    { "imports": { "three": "../lib/three.module.js", "three/addons/environments/RoomEnvironment.js": "../lib/RoomEnvironment.js" } }
+  </script>
+</head>
+<body>
+  <div id="stage">
+  <div class="askw" id="askWrap"><p class="ask" id="ask">Sick?</p></div>
+  <div class="wm l"><span>_prctam</span></div>
+  <div class="wm r"><span>l</span></div>
+  <img class="hero-art" id="heroArt" src="../hero-art/prtf.png" alt="Amol drawing at his desk">
+  <div class="hero-stk" id="heroStickers"></div>
+  <div class="f3 mid"><h1><span>your <em>sick</em> dose of design.</span></h1><div class="by">design showcase by Amol</div></div>
+  <div class="f3 edge"><span class="num">3678765432</span></div>
+  </div>
+  <!-- the work section sits right below the hero; scrolling slides one up and the other in -->
+  <!-- worked with: the sticker strip between the hero and the work -->
+  <section id="stickers"><div class="stk-label">worked with</div><div class="stk-gl"></div></section>
+  <div class="top-blur"></div>
+  <canvas class="draw draw-all" id="draw"></canvas>
+  <div class="navbar"><a class="nl" href="#" data-go="home">_prctamol</a><a class="nr" href="#" data-go="works">portfolio</a></div>
+  <nav class="nav-menu">
+    <a href="#" data-go="resume">resume</a><a href="#" data-go="home">home</a>
+    <div class="badge-hot" id="badgeHot" title="light / dark"></div>
+    <a href="#" data-go="works">works</a><a href="#" data-go="contact">contact</a>
+  </nav>
+  <iframe id="work" title="work" tabindex="-1"></iframe>
+  <script type="module" src="landing.js"></script>
+</body>
+</html>
