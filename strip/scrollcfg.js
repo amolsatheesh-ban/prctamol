@@ -5,10 +5,10 @@
 
 export const SCROLL_DEFAULTS = {   // his tuned values, 28 Nov (from the panel's copy button)
   flickNeed: 340,     // works: how much scroll one flick needs before it moves a project (px)
-  gesturePause: 190, // works: a pause this long (ms) ends a gesture; the next scroll is a new one
-  swipeJump: 4,     // works: a new swipe is detected when the scroll jumps up by this factor
+  gesturePause: 70,  // works: a quiet gap this long (ms) ends a flick; it is not a lock after the glide
+  swipeJump: 1.6,    // works: a new swipe is this much stronger than the fading tail
   notchGap: 35,       // works: a mouse-wheel notch arrives at least this long (ms) after the last event
-  minStep: 120,       // works: never two project moves closer than this (ms)
+  minStep: 0,         // unused: the glide is the only wait between projects
   glide: 6.5,         // works: how fast the row glides to the next pill (higher = quicker)
   pageSpeed: 1.6,     // page: distance per scroll between sections
   pageEase: 0.12,     // page: how quickly the page catches up (higher = snappier)
@@ -18,16 +18,25 @@ export const SCROLL_DEFAULTS = {   // his tuned values, 28 Nov (from the panel's
 };
 const KEY = 'prct.scroll';
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { return {}; } };
-export const S = { ...SCROLL_DEFAULTS, ...load() };
+const saved = load();
+// old saves kept a 190 ms gesture gap and a 4× jump test, which held the next scroll
+// until a Mac trackpad's tail finished (~1 s). The glide is the only wait now.
+if (saved.__rev !== 'wheel2') {
+  saved.gesturePause = SCROLL_DEFAULTS.gesturePause;
+  saved.swipeJump = SCROLL_DEFAULTS.swipeJump;
+  saved.minStep = 0;
+  saved.__rev = 'wheel2';
+  try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch { /* private window */ }
+}
+export const S = { ...SCROLL_DEFAULTS, ...saved };
 addEventListener('storage', (e) => { if (e.key === KEY) Object.assign(S, SCROLL_DEFAULTS, load()); });   // the other frame changed them
 
 const ROWS = [   // [key, what it feels like, min, max, step, left end, right end]
   ['WORKS: moving between projects'],
   ['flickNeed', 'Flick resistance', 20, 900, 10, 'easier', 'harder'],
-  ['swipeJump', 'Overshoot guard', 1.1, 8, 0.1, 'loose', 'strict'],
-  ['gesturePause', 'One swipe lasts', 60, 600, 10, 'short', 'long'],
+  ['swipeJump', 'New swipe vs the tail', 1.2, 2, 0.05, 'eager', 'strict'],
+  ['gesturePause', 'Quiet gap that ends a flick', 40, 200, 5, 'short', 'long'],
   ['glide', 'Glide to the next pill', 1, 20, 0.5, 'slow', 'fast'],
-  ['minStep', 'Rest between moves', 0, 800, 10, 'none', 'long'],
   ['PAGE: between sections'],
   ['pageSpeed', 'Scroll distance', 0.3, 4, 0.1, 'short', 'far'],
   ['pageEase', 'Scroll feel', 0.03, 0.5, 0.01, 'floaty', 'snappy'],

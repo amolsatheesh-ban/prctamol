@@ -9,6 +9,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { DecalGeometry } from 'three/addons/geometries/DecalGeometry.js';
 import { P } from '../strip/panel.js';
 import { S, initScrollPanel, forwardScrollKey } from '../strip/scrollcfg.js';
+import { createWheelGate } from '../strip/wheelgate.js?v=20261128203000';
 import { PROJECTS } from './projects.js';
 const EMBEDDED = window.parent !== window;   // inside the landing page: it does the scrolling
 

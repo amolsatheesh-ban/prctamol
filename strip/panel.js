@@ -12,8 +12,8 @@ export const DEFAULTS = {
   expDark: 0.74, expLight: 0.82, env: 1.2, envRotX: -0.28, envRotY: 0.55, sweep: 0, glow: 0.34,
   // the pill (work page, left)
   jelly: 0.5, jellyFlow: 0.35, jellyScale: 1, frost: 4, rim: 1, slideSec: 3.2, sideImage: 0.85, milk: 0.3,
-  pW: 1.45, pH: 0.68, pD: 1.25, defocus: 0.45,
-  pScale: 1.38, pRound: 0.48, viewYaw: 0.42, viewPitch: 0.3, pLift: 0,
+  pW: 1.45, pH: 0.98, pD: 1.6, defocus: 0.45,
+  pScale: 1.38, pRound: 0.6, viewYaw: 0.42, viewPitch: 0.3, pLift: 0,
   pFloat: 0.06, pFloatSpeed: 0.8, pSway: 0.05, pSwaySpeed: 0.5, pTiltLR: 0.25, pTiltUD: 0.15, pTiltEase: 0.06,
   springK: 0.12, springDamp: 0.78, enterScale: 0.72, qTurn: 0, qVisible: 3, behindOpacity: 1, scrollNeed: 100, scrollGap: 0.25,
   // the strip's size on the work page
@@ -28,7 +28,7 @@ export const DEFAULTS = {
   exGlow: 3.2, exHue: 8, exShake: 0.06,
   // layout
   margin: 100,
-  posX: 0, posY: 60, stackScale: 0.8, stackAngle: 12, rowSpacing: 3.3, rowBack: 0,
+  posX: 0, posY: 60, stackScale: 0.8, stackAngle: 12, rowSpacing: 3.7, rowBack: 0,
 };
 
 // [key, label, min, max, step]
@@ -139,6 +139,7 @@ const MIGRATIONS = {
   scroll2: ['scrollGap', 'scrollNeed', 'springK'],
   pill2: ['pScale'],
   scroll3: ['scrollSpeed'],   // page scroll 1.6x (his: choppy / slow)
+  fat3: ['pH', 'pD', 'pRound', 'rowSpacing'],   // his call: very fat pills
   fat2: ['rowSpacing', 'pD', 'pH'],   // his call: more space, deeper, less tall
   small1: ['enterScale'],   // his call: pills not in front are smaller
   fat1: ['pH', 'pD', 'rowSpacing', 'pRound'],   // his call: fatter pills (taller, deeper), more space between them   // his call: project pills 20% bigger
