@@ -13,7 +13,7 @@ export const DEFAULTS = {
   // the pill (work page, left)
   jelly: 0.5, jellyFlow: 0.35, jellyScale: 1, frost: 4, rim: 1, slideSec: 3.2, sideImage: 0.85, milk: 0.3,
   pW: 1.45, pH: 0.66, pD: 0.82, defocus: 0.45,
-  pScale: 1.15, pRound: 0.42, viewYaw: 0.42, viewPitch: 0.3, pLift: 0,
+  pScale: 1.38, pRound: 0.42, viewYaw: 0.42, viewPitch: 0.3, pLift: 0,
   pFloat: 0.06, pFloatSpeed: 0.8, pSway: 0.05, pSwaySpeed: 0.5, pTiltLR: 0.25, pTiltUD: 0.15, pTiltEase: 0.06,
   springK: 0.12, springDamp: 0.78, enterScale: 1, qTurn: 0, qVisible: 3, behindOpacity: 1, scrollNeed: 100, scrollGap: 0.25,
   // the strip's size on the work page
@@ -137,6 +137,7 @@ const MIGRATIONS = {
   hero2: ['carSize'],
   brush2: ['brush'],
   scroll2: ['scrollGap', 'scrollNeed', 'springK'],
+  pill2: ['pScale'],   // his call: project pills 20% bigger
   tune1: ["driftY", "driftX", "driftSpeed", "float", "floatSpeed", "tiltLR", "tiltUD", "tiltEase", "holo", "holoIOR", "holoMin", "holoMax", "foilRough", "foilReflect", "expDark", "expLight", "env", "envRotX", "envRotY", "sweep", "glow", "rpSpeed"],   // his saved TUNE values (from his Chrome, 28 Nov) are now the defaults; ripple 1.5x faster   // his call (28 Nov): shorter pause between projects, quicker glide
   stickers2: ['stkSize', 'stkGap'],
   closer: ['carSpace', 'curSize'],
