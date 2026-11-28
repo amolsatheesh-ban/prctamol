@@ -298,6 +298,8 @@ pill.visible = false;
 // "_prctam" and "l" sit in clipped boxes whose inner edges are the pill's edges; on reveal they
 // slide out from under the pill. JS keeps the boxes on the pill's screen position every frame.
 const root = document.documentElement, ask = document.getElementById('askWrap');
+const MOBILE = matchMedia('(max-width: 760px), (pointer: coarse)').matches;
+root.classList.toggle('mobile', MOBILE);
 const wmL = document.querySelector('.wm.l span'), wmR = document.querySelector('.wm.r span');
 const wm = { shown: false, t: -1 };
 function reveal() {
@@ -328,7 +330,9 @@ const side = ROW.slice(1).map(([, , , dim, soft], i) => {
   m.position.z = i < 2 ? 0.1 : 0.05; m.scale.setScalar(0.0001); scene.add(m);
   return m;
 });
-const frameS = () => Math.min(innerWidth / FRAME.w, innerHeight / FRAME.h);
+const frameS = () => matchMedia('(max-width: 760px), (pointer: coarse)').matches
+  ? Math.min(innerWidth / 780, innerHeight / FRAME.h)   // phone: the home's frame scaled up so text stays readable
+  : Math.min(innerWidth / FRAME.w, innerHeight / FRAME.h);
 const toWorld = (fx, fy, out) => {   // a point in the Figma frame -> world units at the pill's depth
   const u = unitsPerPx(), sc = frameS();
   out.x = (fx - FRAME.w / 2) * sc * u; out.y = -(fy - FRAME.h / 2) * sc * u;
@@ -390,7 +394,7 @@ addEventListener('wheel', (e) => {
     if (Math.abs(carAcc) > 60 && now - carLast > 180) { stepCar(Math.sign(carAcc)); carAcc = 0; carLast = now; }
     return;
   }
-  if (carOn() && overPicker(e.clientY)) {   // over the picker: the wheel turns it
+  if (!MOBILE && carOn() && overPicker(e.clientY)) {   // over the picker: the wheel turns it
     carAcc += e.deltaY;
     const now = performance.now();
     if (Math.abs(carAcc) > 60 && now - carLast > 180) { stepCar(Math.sign(carAcc)); carAcc = 0; carLast = now; }
@@ -429,6 +433,7 @@ const CONTACT = [
   { id: 'resume', href: RESUME_URL },
 ];
 const SPOTS = [[-17, 10], [-19, 64], [-4, 122], [46, 128], [96, 124], [117, 68], [116, 12], [74, -24], [24, -24]];   // % of the card, well clear of its edge (his: not too close)
+if (MOBILE) SPOTS.splice(0, SPOTS.length, [12, -34], [50, -40], [88, -34], [14, 134], [52, 140], [88, 132]);   // phone: above and below the card, inside the screen
 const phonePop = document.getElementById('phonePop');
 phonePop.addEventListener('click', () => phonePop.classList.remove('on'));
 addEventListener('keydown', (e) => { if (e.key === 'Escape') phonePop.classList.remove('on'); });
@@ -505,9 +510,21 @@ const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), tilt = { x: 0, y: 
 // Every object is a real 3D model. The chosen one sits big in the centre under the headline; the
 // rest step out to the sides, smaller and darker (ref: the green tablets). Click one, or use the
 // left/right arrows, to choose; it slides to the centre and becomes your cursor.
+// phone version (his, 28 Nov): no pill picker / wardrobe / 3D cursor / drawing; the nav stays open; touch scrolls
+if (MOBILE) {
+  let ty = null, tx = null;
+  addEventListener('touchstart', (e) => { ty = e.touches[0].clientY; tx = e.touches[0].clientX; }, { passive: true });
+  addEventListener('touchmove', (e) => {
+    if (ty === null) return;
+    const y = e.touches[0].clientY, dy = (ty - y) * 1.6; ty = y;
+    dispatchEvent(new WheelEvent('wheel', { deltaY: dy, clientX: tx, clientY: y }));
+  }, { passive: true });
+  addEventListener('touchend', () => { ty = null; }, { passive: true });
+}
 const car = { chosen: 'prct', pos: 0, vel: 0, items: [], cursors: {} };   // every visit opens on the gradient pill (his call); choosing still saves prct.cursor for the work frame
 if (!IDS.includes(car.chosen)) car.chosen = 'prct';
 const carG = new THREE.Group(); scene.add(carG);
+carG.visible = !MOBILE;
 IDS.forEach((id, i) => { const o = makeObject(id); o.userData.id = id; o.userData.i = i; carG.add(o); car.items.push(o); });
 car.pos = IDS.indexOf(car.chosen);
 // The cursor gets its own renderer on a canvas above everything on the page (the work section,
@@ -611,7 +628,7 @@ function carouselStep(t, dt, e, sc) {
   const nvx = ptr.x - (ptr.px ?? ptr.x), nvy = ptr.y - (ptr.py ?? ptr.y);
   const ax = nvx - ptr.vx, ay = nvy - ptr.vy; ptr.vx = nvx; ptr.vy = nvy; ptr.px = ptr.x; ptr.py = ptr.y;
   for (const id of IDS) {
-    const c = car.cursors[id]; c.visible = on && id === car.chosen;
+    const c = car.cursors[id]; c.visible = on && id === car.chosen && !MOBILE;
     if (!c.visible) continue;
     const cu = (2 * curCam.position.z * Math.tan(THREE.MathUtils.degToRad(curCam.fov / 2))) / innerHeight;
     c.position.set((ptr.x - innerWidth / 2) * cu, -(ptr.y - innerHeight / 2) * cu, 0);
@@ -685,6 +702,7 @@ addEventListener('pointermove', (e) => {
   else if (ward.open) { ward.open = false; ward.close = 0; }   // off the ring: straight back into the wardrobe
 });
 function wardWheel(e) {   // true when the wardrobe took the wheel
+  if (MOBILE) return false;
   if (!ward.open || !inWard(e.clientX, e.clientY)) return false;
   ward.acc += e.deltaY + e.deltaX;
   const now = performance.now();
@@ -748,7 +766,7 @@ function heroStep(t) {
   clock.textContent = `${p2(d.getDate())}.${p2(d.getMonth() + 1)}.${d.getFullYear()} · ${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`;
   const sc = frameS(), frameTop = (innerHeight - 832 * sc) / 2;
   // the illustration: as wide as the page inside the margins, starting under the text, hanging below the fold
-  const aw = innerWidth - 2 * P.artSide * sc, ah = aw / (art.naturalWidth / art.naturalHeight || 1.44);
+  const aw = innerWidth - 2 * (MOBILE ? 20 : P.artSide * sc), ah = aw / (art.naturalWidth / art.naturalHeight || 1.44);
   const top = frameTop + P.artTop * sc;
   art.style.width = `${aw}px`; art.style.left = `${(innerWidth - aw) / 2}px`; art.style.top = `${top}px`;
   heroExtra = Math.max(0, top + ah + P.artPad * sc - innerHeight);
@@ -767,7 +785,7 @@ function heroStep(t) {
   root.style.setProperty('--away', away);
   const src = car.items.find((o) => o.userData.id === car.chosen);
   for (const id of IDS) {
-    const b = badges[id]; b.visible = hero.on && hero.k > 0.9 && away > 0.001 && away < 0.985 && id === car.chosen;
+    const b = badges[id]; b.visible = !MOBILE && hero.on && hero.k > 0.9 && away > 0.001 && away < 0.985 && id === car.chosen;
     if (!b.visible) continue;
     // where the chosen one sits in the picker right now (on screen, scrolled with the hero)
     bp.copy(src.position).project(camera);
@@ -819,7 +837,7 @@ renderer.setAnimationLoop((now) => {
   pill.scale.setScalar(pillWorld);
   const settle = wm.shown ? 0 : 1;   // as the o, the pill stops floating and faces you
   wm.k = (wm.k ?? 1) + (settle - (wm.k ?? 1)) * 0.08;
-  pill.position.y = Math.sin(t * P.lpFloatSpeed) * P.lpFloat * wm.k;
+  pill.position.y = 0;   // his call: the landing sticker stays still (no float)
   // once revealed, the whole _prctam●l is centred: the pill moves so the word's middle is the screen's
   const L = wmL?.offsetWidth || 0, Rw = wmR?.offsetWidth || 0;
   const target = wm.shown && P.wmCentre ? ((L - Rw) / 2) * unitsPerPx() : 0;
@@ -869,8 +887,10 @@ renderer.setAnimationLoop((now) => {
   rippleU.uCentre.value.set(pill.position.x, pill.position.y);
   // keep the wordmark on the pill: its centre and radius in screen pixels
   screenPos.copy(pill.position).project(camera);
-  root.style.setProperty('--cx', `${(screenPos.x * 0.5 + 0.5) * innerWidth}px`);
-  root.style.setProperty('--cy', `${(-screenPos.y * 0.5 + 0.5) * innerHeight}px`);
+  if (!hero.on) {   // once it is off to the home, the wordmark and sticker just fade where they are (his call: no drift)
+    root.style.setProperty('--cx', `${(screenPos.x * 0.5 + 0.5) * innerWidth}px`);
+    root.style.setProperty('--cy', `${(-screenPos.y * 0.5 + 0.5) * innerHeight}px`);
+  }
   root.style.setProperty('--pr', `${P.lpPx / 2}px`);
   root.style.setProperty('--wm-size', `${P.wmSize}px`); root.style.setProperty('--wm-gap', `${P.wmGap}px`);
   root.style.setProperty('--wm-nudge', `${P.wmNudge}px`); root.style.setProperty('--wm-dur', `${P.wmDur}s`);
@@ -889,7 +909,7 @@ renderer.setAnimationLoop((now) => {
 initPanel(() => {}, { only: (g) => g.startsWith('LANDING') });
 // the cursor pills: active on the hero (not while scrolled down to the work)
 const draw = initDraw({
-  layer: document.getElementById('draw'), chosen: () => car.chosen, brush: () => P.brush,
+  layer: document.getElementById('draw'), chosen: () => car.chosen, brush: () => (MOBILE ? 0 : P.brush),
   active: () => hero.on && hero.k > 0.9, scrollY: () => scroll.y,   // every section, not just the home
 });
 // the work section passes its pointer up: draw there too (its frame sits WORK_AT - scroll below the top)

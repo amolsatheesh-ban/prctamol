@@ -76,6 +76,7 @@
     /* the wordmark leaves the same way: blurring out as the hero blurs in */
     .wm { transition: filter var(--f3-dur, .9s) ease, opacity var(--f3-dur, .9s) ease; }
     .final .wm { opacity: 0; }
+    html:not([data-theme="light"]) .reveal .wm { mix-blend-mode: normal; color: #000; }   /* his call: the wordmark stays black, never flips to white */
     /* one page, two sections: the hero (#stage) and the work (#work) below it. A scroll slides both up. */
     #stage { position: fixed; inset: 0; will-change: transform; }
     #work { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; border: 0; z-index: 5; transform: translateY(100vh);
@@ -199,9 +200,24 @@
     .phone-pop .pp small { display: block; margin-top: 14px; opacity: .5; }
     /* the landing pill is his spark sticker (28 Nov): it sits where the pill was, the wordmark opens round it,
        the ripples still come from it. On to the home it simply fades (no blur, no growing pill). */
-    .lp-stk { position: fixed; z-index: 3; left: var(--cx, 50vw); top: var(--cy, 50vh); height: calc(var(--pr, 23px) * 3.4); transform: translate(-50%, -50%) rotate(-4deg);
-      pointer-events: none; filter: drop-shadow(0 6px 10px #0006); transition: opacity var(--f3-dur, .9s) ease; }
+    .lp-stk { position: fixed; z-index: 3; left: var(--cx, 50vw); top: var(--cy, 50vh); height: calc(var(--pr, 23px) * 3.4); transform: translate(-50%, -50%);
+      pointer-events: none; transition: opacity var(--f3-dur, .9s) ease; }   /* still, no shadow (his call) */
     .final .lp-stk { opacity: 0; }
+    /* ---------------- phone version */
+    .ask-note { display: none; }
+    .mobile .askw { text-align: center; }
+    html.reveal .ask-note { opacity: 0 !important; transition: opacity .22s ease-out; }
+    .mobile .hero-stk { display: none; }
+    .mobile .ask-note { display: block; margin: 10px 0 0; font: 300 13px/1.2 Indivisible, "SF Pro Display", -apple-system, Inter, sans-serif; color: #cfcfcf; opacity: .6; white-space: nowrap; }
+    .mobile .cursor-layer, .mobile .wardrobe, .mobile .draw-all { display: none !important; }
+    .mobile body { touch-action: none; }
+    .mobile .nav-menu { width: min(92vw, 380px) !important; --h: 34px; font-size: 13px; top: 30px !important; }
+    .mobile .nav-theme { width: 16px; height: 16px; }
+    .mobile .nav-menu a, .mobile .nav-menu .nav-theme { opacity: 1 !important; transform: none !important; pointer-events: auto !important; }
+    .mobile .navbar .nl { display: none; }
+    .mobile .card-wrap { width: 78vw; }
+    .mobile .c-stk { width: 15% !important; }
+    .mobile .about-hint { font-size: 12px; }
   </style>
   <script type="importmap">
     { "imports": { "three": "../lib/three.module.js", "three/addons/environments/RoomEnvironment.js": "../lib/RoomEnvironment.js" } }
@@ -209,7 +225,7 @@
 </head>
 <body>
   <div id="stage">
-  <div class="askw" id="askWrap"><p class="ask" id="ask">Sick?</p></div>
+  <div class="askw" id="askWrap"><p class="ask" id="ask">Sick?</p><p class="ask-note">experienced better on a desktop</p></div>
   <div class="wm l"><span>_prctam</span></div>
   <div class="wm r"><span>l</span></div>
   <img class="lp-stk" src="../assets/paracet-sticker.png" alt="">
@@ -237,6 +253,6 @@
   </div></div><div class="about-hint">scroll or click to flip</div></section>
   <div class="phone-pop" id="phonePop"><div class="pp">call or text<a href="tel:+918281519726">+91 82815 19726</a><small>click anywhere to close</small></div></div>
   <iframe id="work" title="work" tabindex="-1"></iframe>
-  <script type="module" src="landing.js?v=202611281700"></script>
+  <script type="module" src="landing.js?v=202611281713"></script>
 </body>
 </html>

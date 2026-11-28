@@ -274,9 +274,9 @@ function details(i, dir) {
   $('mYear').textContent = p.year;
   $('mKind').textContent = p.kind;
   $('mYear').closest('.ln').hidden = !p.year && !p.kind;   // nothing known yet: no empty line
-  $('mAbout').textContent = p.about || '';
-  $('mAboutLn').hidden = !p.about;
-  $('mTags').replaceChildren(...(p.tags || []).map((t) => Object.assign(document.createElement('span'), { className: 'tag', textContent: t })));
+  $('mAbout').textContent = '';   // his call: titles only, for every project (GHM included)
+  $('mAboutLn').hidden = true;
+  $('mTags').replaceChildren();
   $('mLink').href = p.url;
   card.classList.remove('swap');
 }
@@ -310,6 +310,17 @@ function show(i) {
 }
 // a tablet on the strip: go to that project the short way round
 addEventListener('prct:select', (e) => show(e.detail));
+// phone: a swipe is one wheel step (same rules: through the projects, then on to the page above / below)
+if (matchMedia('(max-width: 760px), (pointer: coarse)').matches) {
+  let ty = null, acc = 0;
+  addEventListener('touchstart', (e) => { ty = e.touches[0].clientY; acc = 0; }, { passive: true });
+  addEventListener('touchmove', (e) => {
+    if (ty === null) return;
+    const y = e.touches[0].clientY; acc += ty - y; ty = y;
+    if (Math.abs(acc) > 40) { dispatchEvent(new WheelEvent('wheel', { deltaY: Math.sign(acc) * 400 })); acc = 0; ty = null; }
+  }, { passive: true });
+  addEventListener('touchend', () => { ty = null; }, { passive: true });
+}
 // click a pill on the wheel behind: it comes to the front
 addEventListener('click', (e) => {
   if (e.target instanceof Element && e.target.closest('#stripStage, .card, .tune, .tune-btn, .theme, a')) return;
