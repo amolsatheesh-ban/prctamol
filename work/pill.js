@@ -477,8 +477,8 @@ renderer.setAnimationLoop((now) => {
     u.uDefocus.value = 0;
     p.show += ((front ? 1 : 0) - p.show) * (1 - Math.exp(-Math.min(0.5, realDt) * 2.7));   // real time: done in ~1 s even if frames are slow   // time-based: same speed at any frame rate   // the picture flows in on the selected pill and back out of the others
     u.uShow.value = p.show;
-    u.uGray.value = 1 - p.show;   // colour comes in with the selection
-    if (p.decal) p.decal.material.userData.gray.value = 1 - p.show;
+    u.uGray.value = 0;   // (grey-out tried and undone, his call 28 Nov)
+    if (p.decal) p.decal.material.userData.gray.value = 0;
     // slideshow only on the pill at the front
     if (front && !p.busy && u.uA.value && far < 0.2) {
       p.clock += dt;

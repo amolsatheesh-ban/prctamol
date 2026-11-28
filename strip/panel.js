@@ -15,7 +15,7 @@ export const DEFAULTS = {
   pW: 1.45, pH: 0.8, pD: 1, defocus: 0.45,
   pScale: 1.38, pRound: 0.48, viewYaw: 0.42, viewPitch: 0.3, pLift: 0,
   pFloat: 0.06, pFloatSpeed: 0.8, pSway: 0.05, pSwaySpeed: 0.5, pTiltLR: 0.25, pTiltUD: 0.15, pTiltEase: 0.06,
-  springK: 0.12, springDamp: 0.78, enterScale: 1, qTurn: 0, qVisible: 3, behindOpacity: 1, scrollNeed: 100, scrollGap: 0.25,
+  springK: 0.12, springDamp: 0.78, enterScale: 0.72, qTurn: 0, qVisible: 3, behindOpacity: 1, scrollNeed: 100, scrollGap: 0.25,
   // the strip's size on the work page
   stripScale: 1.1,
   // landing: the pill
@@ -139,6 +139,7 @@ const MIGRATIONS = {
   scroll2: ['scrollGap', 'scrollNeed', 'springK'],
   pill2: ['pScale'],
   scroll3: ['scrollSpeed'],   // page scroll 1.6x (his: choppy / slow)
+  small1: ['enterScale'],   // his call: pills not in front are smaller
   fat1: ['pH', 'pD', 'rowSpacing', 'pRound'],   // his call: fatter pills (taller, deeper), more space between them   // his call: project pills 20% bigger
   tune1: ["driftY", "driftX", "driftSpeed", "float", "floatSpeed", "tiltLR", "tiltUD", "tiltEase", "holo", "holoIOR", "holoMin", "holoMax", "foilRough", "foilReflect", "expDark", "expLight", "env", "envRotX", "envRotY", "sweep", "glow", "rpSpeed"],   // his saved TUNE values (from his Chrome, 28 Nov) are now the defaults; ripple 1.5x faster   // his call (28 Nov): shorter pause between projects, quicker glide
   stickers2: ['stkSize', 'stkGap'],
