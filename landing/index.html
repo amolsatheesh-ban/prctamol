@@ -210,7 +210,7 @@
     .mobile .hero-stk { display: none; }
     .mobile .ask-note { display: block; margin: 10px 0 0; font: 300 13px/1.2 Indivisible, "SF Pro Display", -apple-system, Inter, sans-serif; color: #cfcfcf; opacity: .6; white-space: nowrap; }
     .mobile .cursor-layer, .mobile .wardrobe, .mobile .draw-all { display: none !important; }
-    .mobile body { touch-action: none; }
+    .mobile body { touch-action: none; cursor: pointer; }   /* cursor:pointer also makes iOS treat taps as clicks */
     .mobile .nav-menu { width: min(92vw, 380px) !important; --h: 34px; font-size: 13px; top: 30px !important; }
     .mobile .nav-theme { width: 16px; height: 16px; }
     .mobile .nav-menu a, .mobile .nav-menu .nav-theme { opacity: 1 !important; transform: none !important; pointer-events: auto !important; }
@@ -253,6 +253,6 @@
   </div></div><div class="about-hint">scroll or click to flip</div></section>
   <div class="phone-pop" id="phonePop"><div class="pp">call or text<a href="tel:+918281519726">+91 82815 19726</a><small>click anywhere to close</small></div></div>
   <iframe id="work" title="work" tabindex="-1"></iframe>
-  <script type="module" src="landing.js?v=202611281717"></script>
+  <script type="module" src="landing.js?v=202611281719"></script>
 </body>
 </html>

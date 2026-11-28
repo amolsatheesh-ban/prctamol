@@ -205,7 +205,7 @@ function drawFire(age) {
 }
 
 addEventListener('click', (e) => {
-  if (hero.on) return;
+  if (hero.on || wm.shown) return;   // once is enough (a phone may send both a tap and a click)
   if (!(e.target instanceof Element && e.target.closest('.tune, .tune-btn'))) setTimeout(revealThenHero, P.wmDelay * 1000);
   if (e.target instanceof Element && e.target.closest('.tune, .tune-btn')) return;
   blast.t = performance.now(); blast.seed = (blast.seed * 7 + 3) % 10007;
@@ -513,14 +513,18 @@ const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), tilt = { x: 0, y: 
 // left/right arrows, to choose; it slides to the centre and becomes your cursor.
 // phone version (his, 28 Nov): no pill picker / wardrobe / 3D cursor / drawing; the nav stays open; touch scrolls
 if (MOBILE) {
-  let ty = null, tx = null;
-  addEventListener('touchstart', (e) => { ty = e.touches[0].clientY; tx = e.touches[0].clientX; }, { passive: true });
+  let ty = null, tx = null, moved = 0;
+  addEventListener('touchstart', (e) => { ty = e.touches[0].clientY; tx = e.touches[0].clientX; moved = 0; }, { passive: true });
   addEventListener('touchmove', (e) => {
     if (ty === null) return;
-    const y = e.touches[0].clientY, dy = (ty - y) * 1.6; ty = y;
+    const y = e.touches[0].clientY, dy = (ty - y) * 1.6; ty = y; moved += Math.abs(dy);
     dispatchEvent(new WheelEvent('wheel', { deltaY: dy, clientX: tx, clientY: y }));
   }, { passive: true });
-  addEventListener('touchend', () => { ty = null; }, { passive: true });
+  addEventListener('touchend', () => {
+    ty = null;
+    // a tap on the landing: iOS Safari never sends a click to the page for a tap on empty space, so start it here
+    if (moved < 12 && !hero.on && !wm.shown) { setTimeout(revealThenHero, P.wmDelay * 1000); blast.t = performance.now(); }
+  }, { passive: true });
 }
 const car = { chosen: 'prct', pos: 0, vel: 0, items: [], cursors: {} };   // every visit opens on the gradient pill (his call); choosing still saves prct.cursor for the work frame
 if (!IDS.includes(car.chosen)) car.chosen = 'prct';
