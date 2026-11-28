@@ -338,22 +338,28 @@ addEventListener('click', (e) => {
 // scroll: you can keep scrolling through every project and back. Scroll has to add up to
 // "scroll needed" before a pill changes (the sensitivity), and while the new pill is still
 // coming in the wheel is ignored, so a flick's momentum does not skip ahead. Stops at both ends.
-let acc = 0, lastStep = 0, lastWheel = 0, locked = false;   // locked: one scroll gesture = one project (his call)
+let acc = 0, lastStep = 0, lastWheel = 0, lastAbs = 0, locked = false;
+// One gesture = one project, with no dead time (his calls, 28 Nov):
+//  - a mouse-wheel notch is a gesture of its own, so every notch moves one project (at most one per 180 ms);
+//  - a trackpad flick fires a long decaying tail of events: that tail is ignored, but a new swipe (the deltas
+//    jump up again) or a short pause starts a new gesture straight away. Nothing ever waits for a fixed break.
 addEventListener('wheel', (e) => {
   if (e.target instanceof Node && document.querySelector('.tune')?.contains(e.target)) return;
+  const d = e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? 800 : 1), ad = Math.abs(d);
   const now = performance.now(), quiet = now - lastWheel; lastWheel = now;
-  // a trackpad flick keeps firing wheel events for a second: after a step, wait until the gesture has stopped
-  // (a short pause in the events) before another step can happen, so one scroll moves exactly one project
-  if (locked) { if (quiet > 160) locked = false; else return; }
-  const settling = now - lastStep < P.scrollGap * 1000 || Math.abs(W.pos - W.current) > 0.6;
-  if (settling) { acc = 0; return; }
-  acc += e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? 800 : 1);
-  if (Math.abs(acc) < P.scrollNeed) return;
+  const notch = ad >= 50 && quiet > 35;   // a mouse notch arrives on its own; trackpad events come every ~16 ms
+  const fresh = quiet > 110 || ad > lastAbs * 1.5 + 3 || (notch && now - lastStep > 180);
+  lastAbs = ad;
+  if (locked && !fresh) return;
+  locked = false;
+  if (now - lastStep < 120) return;   // two steps never land in the same instant
+  acc += d;
+  if (Math.abs(acc) < Math.min(P.scrollNeed, 60)) return;
   const dir = Math.sign(acc); acc = 0;
   const to = W.current + dir;
-  if (to < 0 && EMBEDDED) { window.parent.postMessage({ prct: 'wheel', dy: -window.innerHeight * 0.35 }, '*'); return; }   // above the first project: the page scrolls up to the hero
+  if (to < 0 && EMBEDDED) { lastStep = now; locked = true; window.parent.postMessage({ prct: 'wheel', dy: -window.innerHeight * 0.35 }, '*'); return; }   // above the first project: the page scrolls up to the hero
   if (to < 0) { leave('../landing/index.html?hero'); return; }   // up from the first project: back to the hero
-  if (to >= N && EMBEDDED) { window.parent.postMessage({ prct: 'wheel', dy: window.innerHeight * 0.35 }, '*'); return; }   // past the last project: the page scrolls on to the about card
+  if (to >= N && EMBEDDED) { lastStep = now; locked = true; window.parent.postMessage({ prct: 'wheel', dy: window.innerHeight * 0.35 }, '*'); return; }   // past the last project: the page scrolls on to the about card
   if (to >= N) { leave(NEXT_SECTION); return; }                  // down from the last: on to the next section
   lastStep = now; locked = true;
   show(to);

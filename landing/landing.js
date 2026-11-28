@@ -400,7 +400,7 @@ addEventListener('wheel', (e) => {
     if (Math.abs(carAcc) > 60 && now - carLast > 180) { stepCar(Math.sign(carAcc)); carAcc = 0; carLast = now; }
     return;
   }
-  if (!MOBILE && carOn() && overPicker(e.clientY)) {   // over the picker: the wheel turns it
+  if (false && carOn() && overPicker(e.clientY)) {   // (off, his call 28 Nov: the wheel always scrolls the page; pick with click, arrows or the wardrobe)
     carAcc += e.deltaY;
     const now = performance.now();
     if (Math.abs(carAcc) > 60 && now - carLast > 180) { stepCar(Math.sign(carAcc)); carAcc = 0; carLast = now; }

@@ -23,7 +23,7 @@ export const DEFAULTS = {
   lpFloat: 0.08, lpFloatSpeed: 0.9, lpSpin: 0.25, lpTilt: 0.35,
   // landing: the explosion behind it
   rpRings: 2, rpSpeed: 3.9, rpWidth: 1.6, rpGap: 0.3, rpFlow: 0.4, rpBand: 0.6, rpGain: 1,
-  wmSize: 64, wmGap: 4, wmNudge: 0, wmDur: 0.9, wmDelay: 0.12, wmCentre: 1, wmCentreEase: 0.06, exOn: 0, f3Delay: 1.8, f3Dur: 0.9, f3Blur: 24, f3Ease: 0.05, scrollSpeed: 1, scrollEase: 0.12, f3Row: 0.62, carSize: 160, carSpace: 150, curSize: 44, stkSize: 150, stkGap: 70, stkAngle: 1, stkH: 0.28, stkFoil: 1, stkInk: 0.55, arcY: 160, arcR: 560, artTop: 440, artSide: 220, artPad: 20, sideGap: 40, sideScale: 1.35, sideDrop: 70, badgeFrom: 0.05, badgeTo: 0.55, badgeY: 47, badgeSize: 34, brush: 5,
+  wmSize: 64, wmGap: 4, wmNudge: 0, wmDur: 0.9, wmDelay: 0.12, wmCentre: 1, wmCentreEase: 0.06, exOn: 0, f3Delay: 1.8, f3Dur: 0.9, f3Blur: 24, f3Ease: 0.05, scrollSpeed: 1.6, scrollEase: 0.12, f3Row: 0.62, carSize: 160, carSpace: 150, curSize: 44, stkSize: 150, stkGap: 70, stkAngle: 1, stkH: 0.28, stkFoil: 1, stkInk: 0.55, arcY: 160, arcR: 560, artTop: 440, artSide: 220, artPad: 20, sideGap: 40, sideScale: 1.35, sideDrop: 70, badgeFrom: 0.05, badgeTo: 0.55, badgeY: 47, badgeSize: 34, brush: 5,
   exSize: 0.5, exDur: 1, exFps: 12, exSpikes: 16, exLen: 2.6, exWidth: 0.2, exJag: 0.7, exShards: 12, exShardSpeed: 3.2,
   exGlow: 3.2, exHue: 8, exShake: 0.06,
   // layout
@@ -138,6 +138,7 @@ const MIGRATIONS = {
   brush2: ['brush'],
   scroll2: ['scrollGap', 'scrollNeed', 'springK'],
   pill2: ['pScale'],
+  scroll3: ['scrollSpeed'],   // page scroll 1.6x (his: choppy / slow)
   fat1: ['pH', 'pD', 'rowSpacing', 'pRound'],   // his call: fatter pills (taller, deeper), more space between them   // his call: project pills 20% bigger
   tune1: ["driftY", "driftX", "driftSpeed", "float", "floatSpeed", "tiltLR", "tiltUD", "tiltEase", "holo", "holoIOR", "holoMin", "holoMax", "foilRough", "foilReflect", "expDark", "expLight", "env", "envRotX", "envRotY", "sweep", "glow", "rpSpeed"],   // his saved TUNE values (from his Chrome, 28 Nov) are now the defaults; ripple 1.5x faster   // his call (28 Nov): shorter pause between projects, quicker glide
   stickers2: ['stkSize', 'stkGap'],
