@@ -354,7 +354,7 @@ const workFrame = document.getElementById('work');
 // moment, and doing that during the click → wordmark → hero transition is what made the pill stutter.
 setTimeout(() => loadWork(), 700);
 workFrame.addEventListener('load', () => { workFrame.contentWindow.postMessage({ prct: 'cursor', on: !!car?.curOn }, '*'); workFrame.contentWindow.postMessage({ prct: 'awake', on: !!car?.workAwake }, '*'); });   // a late-loading frame still hears the cursor state
-const loadWork = () => { if (!workFrame.src) workFrame.src = '../work/index.html?embedded'; };   // load it early, while the hero shows
+const loadWork = () => { if (!workFrame.src) workFrame.src = '../work/index.html?embedded&v=' + Date.now(); };   // load it early, while the hero shows
 // Natural scrolling, like any site: the wheel / trackpad moves a target, the page eases after it
 // (scroll smoothing knob). 0 = hero, 1 screen = work. While the work is not fully in place the
 // landing takes the wheel; once it is, the work page does (its pill row), and scrolling up past
