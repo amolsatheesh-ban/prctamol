@@ -460,7 +460,7 @@ const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), tilt = { x: 0, y: 
 // Every object is a real 3D model. The chosen one sits big in the centre under the headline; the
 // rest step out to the sides, smaller and darker (ref: the green tablets). Click one, or use the
 // left/right arrows, to choose; it slides to the centre and becomes your cursor.
-const car = { chosen: localStorage.getItem('prct.cursor') || 'prct', pos: 0, vel: 0, items: [], cursors: {} };
+const car = { chosen: 'prct', pos: 0, vel: 0, items: [], cursors: {} };   // every visit opens on the gradient pill (his call); choosing still saves prct.cursor for the work frame
 if (!IDS.includes(car.chosen)) car.chosen = 'prct';
 const carG = new THREE.Group(); scene.add(carG);
 IDS.forEach((id, i) => { const o = makeObject(id); o.userData.id = id; o.userData.i = i; carG.add(o); car.items.push(o); });
