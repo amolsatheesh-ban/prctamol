@@ -291,6 +291,7 @@ const disc = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMater
 }));
 disc.position.z = 0.2;
 scene.add(disc);
+disc.visible = false;   // his call (28 Nov): the landing pill is his spark sticker (.lp-stk), drawn in HTML on the same spot
 pill.visible = false;
 
 // ---------------------------------------------------------------- the wordmark
@@ -380,31 +381,8 @@ function nudge(dy, fromWork = false) {
 }
 addEventListener('message', (e) => { if (e.data?.prct === 'wheel') nudge(e.data.dy, true); if (e.data?.prct === 'up') scroll.target = 0; });
 let carAcc = 0, carLast = 0;
-// ---------------------------------------------------------------- the landing screen: slides away like a normal page
-const introEl = document.getElementById('intro');
-const intro = { y: new URLSearchParams(location.search).has('hero') ? 1 : 0, t: 0, acc: 0 };
-intro.t = intro.y;
-function introWheel(dy) {   // true when the landing took the wheel
-  if (intro.t < 1) { if (dy > 0) intro.acc += dy; if (intro.acc > 30) { intro.t = 1; intro.acc = 0; } return true; }
-  if (intro.y < 0.97) return true;   // still sliding: the rest of this swipe belongs to the landing, not the home
-  if (dy < 0 && scroll.target <= 0 && scroll.y < 2) { intro.acc += dy; if (intro.acc < -60) { intro.t = 0; intro.acc = 0; } return true; }
-  intro.acc = 0; return false;
-}
-introEl.addEventListener('click', (e) => { e.stopPropagation(); intro.t = 1; });
-addEventListener('keydown', (e) => {
-  if (intro.t < 1 && (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ')) intro.t = 1;
-  else if (intro.t >= 1 && scroll.target <= 0 && (e.key === 'ArrowUp' || e.key === 'PageUp')) intro.t = 0;
-}, true);
-function introStep(dt) {
-  intro.y += (intro.t - intro.y) * (1 - Math.exp(-dt * 6));
-  if (Math.abs(intro.t - intro.y) < 0.001) intro.y = intro.t;
-  introEl.style.setProperty('--iy', intro.y.toFixed(4));
-  introEl.classList.toggle('gone', intro.y > 0.999);
-  root.classList.toggle('intro-on', intro.y < 0.5);
-}
 addEventListener('wheel', (e) => {
   if (wardWheel(e)) return;
-  if (introWheel(e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? 800 : 1))) return;   // over the open wardrobe: the wheel turns its ring, not the page
   if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) {   // sideways (trackpad swipe or shift + wheel): through the objects
     if (!carOn()) return;
     carAcc += e.deltaX;
@@ -425,7 +403,6 @@ function overPicker(y) {   // the band the arc sits in, on screen
   return y > top + (P.arcY - P.carSize * 0.6) * sc && y < top + (P.arcY + P.carSize * 0.8) * sc;
 }
 addEventListener('keydown', (e) => {
-  if (intro.t < 1) return;
   if (e.key === 'ArrowDown' || e.key === 'PageDown') nudge(vh());
   if (e.key === 'ArrowUp' || e.key === 'PageUp') nudge(-vh());
 });
@@ -485,7 +462,6 @@ function cream(img) {   // white border -> #FFFDF3
   });
 }
 function scrollStep(dt) {
-  introStep(dt);
   scroll.y += (scroll.target - scroll.y) * (1 - Math.exp(-dt * P.scrollEase * 60));
   if (Math.abs(scroll.target - scroll.y) < 0.3) scroll.y = scroll.target;
   const y = scroll.y;
@@ -507,7 +483,7 @@ function scrollStep(dt) {
   }
 }
 // coming back (or a direct link): ?hero opens straight on frame 3
-{ loadWork(); wm.shown = true; root.classList.add('reveal', 'final', 'instant'); hero.on = true; hero.k = 1; requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('instant'))); }
+if (new URLSearchParams(location.search).has('hero')) { loadWork(); wm.shown = true; root.classList.add('reveal', 'final', 'instant'); hero.on = true; hero.k = 1; requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('instant'))); }
 const hp = new THREE.Vector3();
 
 // ---------------------------------------------------------------- theme: one for the whole site
@@ -863,7 +839,7 @@ renderer.setAnimationLoop((now) => {
   pill.position.y += (hp.y - pill.position.y) * e;
   pillWorld *= 1 + ((at(0)[2] * sc) / P.lpPx - 1) * e;
   disc.position.set(pill.position.x, pill.position.y, 0.2); disc.scale.setScalar(pillWorld);
-  disc.visible = e < 0.96;   // it hands over to the 3D carousel once it lands
+  disc.visible = false;   // the spark sticker (.lp-stk) stands in for the pill (his call, 28 Nov)
   carouselStep(t, hdt, e, sc);
   side.forEach((m) => (m.visible = false));
   if (false) side.forEach((m, i) => {
