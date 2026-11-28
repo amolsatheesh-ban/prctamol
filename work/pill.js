@@ -437,8 +437,8 @@ renderer.setAnimationLoop((now) => {
   tilt.x += (tx - tilt.x) * P.pTiltEase; tilt.y += (ty - tilt.y) * P.pTiltEase;
 
   // the wheel turns on the scroll spring
-  W.vel = (W.vel + (W.current - W.pos) * P.springK) * P.springDamp;
-  W.pos += W.vel;
+  // his call (28 Nov): no spring bounce; the row glides to the next pill and settles without overshooting
+  W.pos += (W.current - W.pos) * (1 - Math.exp(-dt * 6.5)); W.vel = 0;
   wheelG.position.copy(anchor);
   wheelG.scale.setScalar(P.stackScale);   // the whole row, the selected pill centred on screen
   for (const p of pills) {
