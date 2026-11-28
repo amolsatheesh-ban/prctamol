@@ -21,21 +21,22 @@ const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}');
 export const S = { ...SCROLL_DEFAULTS, ...load() };
 addEventListener('storage', (e) => { if (e.key === KEY) Object.assign(S, SCROLL_DEFAULTS, load()); });   // the other frame changed them
 
-const ROWS = [
-  ['WORKS (project scroll)'],
-  ['flickNeed', 'scroll needed per project (px)', 10, 400, 5],
-  ['gesturePause', 'pause that ends a gesture (ms)', 40, 600, 10],
-  ['swipeJump', 'new-swipe detection (x jump)', 1.1, 4, 0.1],
-  ['notchGap', 'mouse notch gap (ms)', 10, 150, 5],
-  ['minStep', 'min time between moves (ms)', 0, 800, 10],
-  ['glide', 'glide speed to next pill', 1, 20, 0.5],
-  ['PAGE (between sections)'],
-  ['pageSpeed', 'scroll distance', 0.3, 4, 0.1],
-  ['pageEase', 'catch-up speed', 0.03, 0.5, 0.01],
+const ROWS = [   // [key, what it feels like, min, max, step, left end, right end]
+  ['WORKS: moving between projects'],
+  ['flickNeed', 'Flick resistance', 20, 400, 5, 'easier', 'harder'],
+  ['swipeJump', 'Overshoot guard', 1.1, 4, 0.1, 'loose', 'strict'],
+  ['gesturePause', 'One swipe lasts', 60, 600, 10, 'short', 'long'],
+  ['glide', 'Glide to the next pill', 1, 20, 0.5, 'slow', 'fast'],
+  ['minStep', 'Rest between moves', 0, 800, 10, 'none', 'long'],
+  ['PAGE: between sections'],
+  ['pageSpeed', 'Scroll distance', 0.3, 4, 0.1, 'short', 'far'],
+  ['pageEase', 'Scroll feel', 0.03, 0.5, 0.01, 'floaty', 'snappy'],
   ['PHONE'],
-  ['touchSpeed', 'drag speed', 0.5, 5, 0.1],
-  ['touchGlide', 'momentum after lift', 0.8, 0.99, 0.01],
-  ['swipeNeed', 'swipe per project (px)', 10, 200, 5],
+  ['touchSpeed', 'Drag speed', 0.5, 5, 0.1, 'slow', 'fast'],
+  ['touchGlide', 'Momentum after lift', 0.8, 0.99, 0.01, 'short', 'long'],
+  ['swipeNeed', 'Swipe resistance', 10, 200, 5, 'easier', 'harder'],
+  ['FINE TUNE', true],
+  ['notchGap', 'Mouse-wheel notch detection', 10, 150, 5, 'eager', 'picky'],
 ];
 
 export function initScrollPanel() {
@@ -48,7 +49,8 @@ export function initScrollPanel() {
   .scp h4::before { content: '▾ '; } .scp h4.shut::before { content: '▸ '; }
   .scp .r { display: grid; grid-template-columns: 1fr 52px; gap: 2px 8px; margin: 6px 0; }
   .scp .r.shut { display: none; }
-  .scp label { grid-column: 1 / -1; opacity: .85; }
+  .scp label { grid-column: 1 / -1; font-weight: 700; font-size: 12.5px; }
+  .scp .ends { grid-column: 1; display: flex; justify-content: space-between; font-size: 10.5px; opacity: .55; margin-top: -2px; }
   .scp input[type=range] { width: 100%; }
   .scp input[type=number] { width: 52px; background: #1a1a1f; color: #fff; border: 1px solid #ffffff22; border-radius: 4px; font: inherit; padding: 2px; }
   .scp .bar { display: flex; gap: 8px; margin-top: 12px; }
@@ -61,14 +63,16 @@ export function initScrollPanel() {
   const inputs = {};
   let group = null;
   for (const row of ROWS) {
-    if (row.length === 1) {
+    if (row.length <= 2) {
       const h = Object.assign(document.createElement('h4'), { textContent: row[0] });
       const g = []; group = g; h.onclick = () => { h.classList.toggle('shut'); g.forEach((r) => r.classList.toggle('shut')); };
+      if (row[1]) h.classList.add('shut');   // folded by default
       el.append(h); continue;
     }
-    const [k, label, min, max, step] = row;
+    const [k, label, min, max, step, lo, hi] = row;
     const r = Object.assign(document.createElement('div'), { className: 'r' });
-    r.innerHTML = `<label>${label}</label><input type="range" min="${min}" max="${max}" step="${step}"><input type="number" min="${min}" max="${max}" step="${step}">`;
+    r.innerHTML = `<label>${label}</label><input type="range" min="${min}" max="${max}" step="${step}"><input type="number" min="${min}" max="${max}" step="${step}"><div class="ends"><span>← ${lo}</span><span>${hi} →</span></div>`;
+    if (group && el.querySelector('h4:last-of-type')?.classList.contains('shut')) r.classList.add('shut');
     const [range, num] = r.querySelectorAll('input');
     const set = (v) => { S[k] = +v; range.value = v; num.value = v; save(); };
     range.oninput = () => set(range.value); num.onchange = () => set(num.value);
