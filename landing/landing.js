@@ -366,16 +366,19 @@ const ABOUT_AT = () => WORK_AT() + vh();   // the ID card arrives a screen after
 const FLIP_LEN = () => 0.9 * vh();          // and then this much more scroll turns it over
 const END = () => ABOUT_AT() + FLIP_LEN();
 const atWork = () => Math.abs(scroll.y - WORK_AT()) < 2;
-function nudge(dy) {
+function nudge(dy, fromWork = false) {
   if (!hero.on || hero.k < 0.95) return;
   loadWork();
   let nt = scroll.target + dy * P.scrollSpeed;
   const W0 = WORK_AT();   // the work is a stop both ways: its own wheel steps through the projects
   if (scroll.target < W0 - 1 && nt > W0) nt = W0;
   if (scroll.target > W0 + 1 && nt < W0) nt = W0;
+  // parked on the work: only the work itself can let go (past its last project, or above its first),
+  // so leftover wheel / trackpad momentum while it settles never skips the projects
+  if (Math.abs(scroll.target - W0) < 1 && !fromWork) nt = W0;
   scroll.target = Math.max(0, Math.min(END(), nt));
 }
-addEventListener('message', (e) => { if (e.data?.prct === 'wheel') nudge(e.data.dy); if (e.data?.prct === 'up') scroll.target = 0; });
+addEventListener('message', (e) => { if (e.data?.prct === 'wheel') nudge(e.data.dy, true); if (e.data?.prct === 'up') scroll.target = 0; });
 let carAcc = 0, carLast = 0;
 addEventListener('wheel', (e) => {
   if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) {   // sideways (trackpad swipe or shift + wheel): through the objects
