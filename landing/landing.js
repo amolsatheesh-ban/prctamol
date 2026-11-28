@@ -210,6 +210,12 @@ addEventListener('click', (e) => {
   if (e.target instanceof Element && e.target.closest('.tune, .tune-btn')) return;
   blast.t = performance.now(); blast.seed = (blast.seed * 7 + 3) % 10007;
 });
+// no click needed (his call, 28 Nov): two seconds on "Sick?", then the same reveal runs by itself
+setTimeout(() => {
+  if (hero.on || wm.shown) return;
+  setTimeout(revealThenHero, P.wmDelay * 1000);
+  blast.t = performance.now(); blast.seed = (blast.seed * 7 + 3) % 10007;
+}, 2000);
 
 // ---------------------------------------------------------------- palette (ref: Martin Naumann, NYT)
 const NAU = { lime: rgb(0x7cf03a), yellow: rgb(0xf3f25a), orange: rgb(0xffc23d), red: rgb(0xff9a3c),   /* no red: off identity (his call); the 'red' slot is warm orange */ teal: rgb(0x9ad6d2), white: rgb(0xeef4f2) };
