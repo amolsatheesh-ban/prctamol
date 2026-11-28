@@ -270,7 +270,7 @@ function details(i, dir) {
   const p = PROJECTS[i], card = $('meta');
   card.dataset.dir = dir < 0 ? 'down' : 'up';
   card.classList.add('swap'); void card.offsetWidth;   // jump the lines out of view, then let them slide back
-  $('mTitle').textContent = p.title;
+  $('mTitle').textContent = p.line || p.title;   // his call: a one-liner in place of the title
   $('mYear').textContent = p.year;
   $('mKind').textContent = p.kind;
   $('mYear').closest('.ln').hidden = !p.year && !p.kind;   // nothing known yet: no empty line

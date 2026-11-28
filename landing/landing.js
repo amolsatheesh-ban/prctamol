@@ -513,15 +513,18 @@ const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), tilt = { x: 0, y: 
 // left/right arrows, to choose; it slides to the centre and becomes your cursor.
 // phone version (his, 28 Nov): no pill picker / wardrobe / 3D cursor / drawing; the nav stays open; touch scrolls
 if (MOBILE) {
-  let ty = null, tx = null, moved = 0;
-  addEventListener('touchstart', (e) => { ty = e.touches[0].clientY; tx = e.touches[0].clientX; moved = 0; }, { passive: true });
+  let ty = null, tx = null, moved = 0, vel = 0, lastT = 0, coast = 0;
+  const push = (dy, y) => dispatchEvent(new WheelEvent('wheel', { deltaY: dy, clientX: tx, clientY: y }));
+  addEventListener('touchstart', (e) => { ty = e.touches[0].clientY; tx = e.touches[0].clientX; moved = 0; vel = 0; lastT = performance.now(); cancelAnimationFrame(coast); }, { passive: true });
   addEventListener('touchmove', (e) => {
     if (ty === null) return;
-    const y = e.touches[0].clientY, dy = (ty - y) * 1.6; ty = y; moved += Math.abs(dy);
-    dispatchEvent(new WheelEvent('wheel', { deltaY: dy, clientX: tx, clientY: y }));
+    const y = e.touches[0].clientY, now = performance.now(), dy = (ty - y) * 2.2; ty = y; moved += Math.abs(dy);
+    vel = 0.7 * vel + 0.3 * (dy / Math.max(8, now - lastT)) * 16; lastT = now;   // px per frame, smoothed
+    push(dy, y);
   }, { passive: true });
+  const glide = () => { vel *= 0.94; if (Math.abs(vel) < 0.6) return; push(vel, ty ?? innerHeight / 2); coast = requestAnimationFrame(glide); };   // momentum after the finger lifts
   addEventListener('touchend', () => {
-    ty = null;
+    ty = null; if (moved >= 12) coast = requestAnimationFrame(glide);
     // a tap on the landing: iOS Safari never sends a click to the page for a tap on empty space, so start it here
     if (moved < 12 && !hero.on && !wm.shown) { setTimeout(revealThenHero, P.wmDelay * 1000); blast.t = performance.now(); }
   }, { passive: true });
@@ -769,10 +772,16 @@ const clock = document.querySelector('.f3 .num');
 function heroStep(t) {
   const d = new Date(), p2 = (n) => String(n).padStart(2, '0');
   clock.textContent = `${p2(d.getDate())}.${p2(d.getMonth() + 1)}.${d.getFullYear()} · ${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`;
-  const sc = frameS(), frameTop = (innerHeight - 832 * sc) / 2;
+  const sc = frameS();
+  let frameTop = (innerHeight - 832 * sc) / 2;
   // the illustration: as wide as the page inside the margins, starting under the text, hanging below the fold
   const aw = innerWidth - 2 * (MOBILE ? 20 : P.artSide * sc), ah = aw / (art.naturalWidth / art.naturalHeight || 1.44);
-  const top = frameTop + P.artTop * sc;
+  if (MOBILE) {   // phone: headline + illustration as one block, centred on the screen (no empty band above or below)
+    const ah0 = aw / (art.naturalWidth / art.naturalHeight || 1.44), block = (230 - 150) * sc + ah0;
+    frameTop = Math.max(70, (innerHeight - block) / 2) - 150 * sc;
+    root.style.setProperty('--ftop', `${frameTop}px`);
+  }
+  const top = frameTop + (MOBILE ? 230 : P.artTop) * sc;
   art.style.width = `${aw}px`; art.style.left = `${(innerWidth - aw) / 2}px`; art.style.top = `${top}px`;
   heroExtra = Math.max(0, top + ah + P.artPad * sc - innerHeight);
   // the two stickers either side of the headline, the same height as the company stickers
