@@ -47,10 +47,12 @@
     .card .tags:empty { display: none; }
     .card .tag:not(:last-child)::after { content: "/"; margin: 0 10px; opacity: .4; }
     .card .dose {
-      align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; color: var(--fg); font-size: 18px; text-decoration: none;
-      border-bottom: 1px solid currentColor; padding-bottom: 4px; transition: color .2s;
+      align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; color: var(--fg); font-size: 18px; font-weight: 500; text-decoration: none;
+      padding-bottom: 4px; transition: color .2s;
     }
-    .card .dose:hover { color: var(--pillglow, #9ad8ff); }
+    .card .dose:hover { font-weight: 700; }   /* his call: no underline; medium, bold on hover */
+    /* his call (28 Nov): only the project title shows; year, kind, description and tags are hidden for every project */
+    .card .head .ln:not(:first-child), .card .info > .ln { display: none; }
     /* changing project: each line slides in from under its own edge; no fades */
     .card .ln { overflow: hidden; }
     .card .ln > * { transition: transform .7s cubic-bezier(.2, .9, .25, 1); }
@@ -125,6 +127,6 @@
     }
   </script>
   <script type="module" src="../strip/strip.js"></script>
-  <script type="module" src="pill.js?v=202611281507"></script>
+  <script type="module" src="pill.js?v=202611281656"></script>
 </body>
 </html>

@@ -451,7 +451,7 @@ const CONTACT = [
   { id: 'phone', pop: true },
   { id: 'resume', href: RESUME_URL },
 ];
-const SPOTS = [[-6, 12], [-9, 62], [6, 104], [44, 110], [88, 107], [106, 70], [104, 18], [70, -9], [24, -10]];   // % of the card, all outside its edge
+const SPOTS = [[-17, 10], [-19, 64], [-4, 122], [46, 128], [96, 124], [117, 68], [116, 12], [74, -24], [24, -24]];   // % of the card, well clear of its edge (his: not too close)
 const phonePop = document.getElementById('phonePop');
 phonePop.addEventListener('click', () => phonePop.classList.remove('on'));
 addEventListener('keydown', (e) => { if (e.key === 'Escape') phonePop.classList.remove('on'); });
