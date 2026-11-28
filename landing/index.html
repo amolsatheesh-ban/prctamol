@@ -158,17 +158,22 @@
     #about { position: fixed; inset: 0; z-index: 4; display: grid; place-items: center; perspective: 1800px;
       transform: translate3d(0, 100vh, 0); pointer-events: none; }
     .atabout #about { pointer-events: auto; }
-    .id-card { position: relative; width: min(38vw, calc((100vh - 320px) * 1.55), 560px); aspect-ratio: 921 / 594; transform-style: preserve-3d;
+    .id-card { position: relative; width: min(40vw, calc((100vh - 320px) * 1.756), 600px); aspect-ratio: 1043 / 594; transform-style: preserve-3d;
       transform: rotateX(var(--rx, 0deg)) rotateY(calc(var(--flip, 0) * 180deg + var(--ry, 0deg))); cursor: pointer; }
     .id-face { position: absolute; inset: 0; border-radius: 5.43% / 8.42%; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden;
-      background: #fff var(--img) center / 104.56% 107.07% no-repeat; box-shadow: 0 30px 60px -25px #000a, 0 0 0 1px #0001; }
+      background: #fff var(--img) 50% 38.1% / 104.03% 107.07% no-repeat;   /* the Figma renders carry a shadow margin (21 px sides, 16 top) */ box-shadow: 0 30px 60px -25px #000a, 0 0 0 1px #0001; }
     .id-face.back { transform: rotateY(180deg); }
     .id-face.front { --img: url(../about/front.png); } .id-face.back { --img: url(../about/back.png); }
     .id-holo { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply; opacity: .62;
       background:
         repeating-linear-gradient(115deg, #fff0 0 5px, #ffffff8c 6px, #fff0 8px),
         linear-gradient(115deg, #ffb7c9, #ffd29a, #fff2a0, #bff5d6, #b0dcff, #d2bdff, #ffb7c9, #ffd29a) calc(var(--mx, .5) * 100%) calc(var(--my, .5) * 100%) / 300% 300%;
-      mask: var(--img) center / 104.56% 107.07% no-repeat luminance; }
+      mask: var(--img) 50% 38.1% / 104.03% 107.07% no-repeat luminance; }
+    /* the photo and the yellow spark sit on top as themselves: no foil on them (his call) */
+    .id-photo, .id-spark, .id-graf { position: absolute; pointer-events: none; }
+    .id-graf { left: 6.81%; top: 4.71%; width: 76.89%; }
+    .id-photo { left: 62.51%; top: 13.64%; width: 30.68%; }
+    .id-spark { left: 70.18%; top: 41.75%; width: 29.82%; filter: drop-shadow(0 2px 3px #0003); }
     .id-glare { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: soft-light;
       background: radial-gradient(circle at calc(var(--mx, .5) * 100%) calc(var(--my, .5) * 100%), #fffd, #fff0 45%); }
     .about-hint { position: absolute; bottom: calc(40px * var(--s, 1)); left: 50%; transform: translateX(-50%); color: var(--fg); opacity: .45;
@@ -201,10 +206,10 @@
     <a href="#" data-go="about">about</a><a href="#" data-go="contact">contact</a>
   </nav>
   <section id="about"><div class="id-card" id="idCard">
-    <div class="id-face front"><div class="id-holo"></div><div class="id-glare"></div></div>
-    <div class="id-face back"><div class="id-holo"></div><div class="id-glare"></div></div>
+    <div class="id-face front"><div class="id-holo"></div><div class="id-glare"></div><img class="id-graf" src="../about/graffiti.png" alt=""></div>
+    <div class="id-face back"><div class="id-holo"></div><div class="id-glare"></div><img class="id-photo" src="../about/photo.png" alt=""><img class="id-spark" src="../about/spark.png" alt=""></div>
   </div><div class="about-hint">scroll or click to flip</div></section>
   <iframe id="work" title="work" tabindex="-1"></iframe>
-  <script type="module" src="landing.js?v=202611281507"></script>
+  <script type="module" src="landing.js?v=202611281524"></script>
 </body>
 </html>
