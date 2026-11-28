@@ -29,6 +29,7 @@ function tablet({ thick = 0.36, edge = 0.14, dome = 0.07 } = {}) {
 // (inverted hull), and a halftone dot pattern in the shadows, like a screen-printed sticker / his ink drawing.
 const TOON = (() => { const t = new THREE.DataTexture(new Uint8Array([165, 165, 165, 255, 215, 215, 215, 255, 255, 255, 255, 255]), 3, 1); t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return t; })();
 const INK = new THREE.MeshBasicMaterial({ color: 0x0a0a0a, side: THREE.BackSide, toneMapped: false });
+INK.visible = false;   // no outline round the objects (his call, 28 Nov); the hull stays built so it can come back
 INK.onBeforeCompile = (sh) => {   // push the hull out along the normals: a constant-width ink line
   sh.uniforms.inkW = { value: 0.07 }; INK.userData.sh = sh;
   sh.vertexShader = 'uniform float inkW;\n' + sh.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed = position + normalize(normal) * inkW;');

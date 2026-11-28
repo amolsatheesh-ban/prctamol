@@ -6,6 +6,7 @@
 // Scroll (or pick a tablet): the pill springs up and out, the next one bounces in from below.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { DecalGeometry } from 'three/addons/geometries/DecalGeometry.js';
 import { P } from '../strip/panel.js';
 import { PROJECTS } from './projects.js';
 const EMBEDDED = window.parent !== window;   // inside the landing page: it does the scrolling
@@ -141,6 +142,48 @@ for (let k = 1; k <= FILL; k++) for (const slot of [-k, N - 1 + k]) {
   empties.push(e);
 }
 const pills = [...work, ...empties];
+
+// ---------------------------------------------------------------- project stickers, stuck on the pills
+// Each project pill wears its blister sticker (work/stk/p<n>.png) as a decal that hugs the surface, so near an
+// edge it wraps round the curve. Spot and angle are random per project (seeded: the same every visit), always on
+// the front face so it reads from the front; it is there whether or not the pill is showing its pictures.
+const stkTex = new Map();
+function stickerTex(n) {
+  if (!stkTex.has(n)) stkTex.set(n, new Promise((res) => {
+    const img = new Image();
+    img.onload = () => {   // crop to the artwork's bounds (the exports carry empty margins)
+      const Wd = img.width, Ht = img.height, c0 = Object.assign(document.createElement('canvas'), { width: Wd, height: Ht }).getContext('2d', { willReadFrequently: true });
+      c0.drawImage(img, 0, 0); const d = c0.getImageData(0, 0, Wd, Ht).data;
+      let x0 = Wd, y0 = Ht, x1 = 0, y1 = 0;
+      for (let y = 0; y < Ht; y += 2) for (let x = 0; x < Wd; x += 2) if (d[(y * Wd + x) * 4 + 3] > 16) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+      const cw = x1 - x0 + 2, ch = y1 - y0 + 2, c = Object.assign(document.createElement('canvas'), { width: cw, height: ch });
+      c.getContext('2d').drawImage(img, x0, y0, cw, ch, 0, 0, cw, ch);
+      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+      res({ t, aspect: cw / ch });
+    };
+    img.onerror = () => res(null);
+    img.src = `stk/p${n}.png`;
+  }));
+  return stkTex.get(n);
+}
+const seeded = (k) => { let s = (k + 1) * 48271 % 2147483647; return () => (s = s * 16807 % 2147483647) / 2147483647; };
+async function placeSticker(p) {
+  if (p.empty) return;
+  const st = await stickerTex(p.project + 1);
+  if (!st) return;
+  if (p.decal) { p.mesh.remove(p.decal); p.decal.geometry.dispose(); p.decal.material.dispose(); }
+  const r = seeded(p.project);
+  let h = HALF.y * 2 * (0.5 + r() * 0.15), w = h * st.aspect;
+  if (w > HALF.x * 1.1) { w = HALF.x * 1.1; h = w / st.aspect; }
+  const pos = new THREE.Vector3((r() * 2 - 1) * (HALF.x - w * 0.35), (r() * 2 - 1) * HALF.y * 0.55, HALF.z);
+  const rot = new THREE.Euler(0, 0, (r() * 2 - 1) * 0.45);
+  const shape = new THREE.Mesh(geo); shape.updateMatrixWorld();   // project onto the bare shape, so the decal lives in the pill's own space
+  const g = new DecalGeometry(shape, pos, rot, new THREE.Vector3(w, h, HALF.z));
+  const mat = new THREE.MeshBasicMaterial({ map: st.t, transparent: true, alphaTest: 0.35, depthWrite: false, toneMapped: false,
+    polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
+  p.decal = new THREE.Mesh(g, mat); p.decal.renderOrder = 2; p.mesh.add(p.decal);
+}
+work.forEach(placeSticker);
 const mod = (a, m) => ((a % m) + m) % m;
 const W = { current: 0, pos: 0, vel: 0 };   // pos springs toward current, exactly as the TUNE graph draws
 
@@ -360,7 +403,7 @@ renderer.setAnimationLoop((now) => {
   aim(); pin();
   document.documentElement.style.setProperty('--margin', P.margin + 'px');
   if (Math.abs(P.pRound - roundness) > 0.004 || [P.pW, P.pH, P.pD].join() !== shapeKey) {   // shape changed in TUNE: rebuild it
-    const old = geo; geo = makeGeo(); pills.forEach((p) => (p.mesh.geometry = geo)); old.dispose();
+    const old = geo; geo = makeGeo(); pills.forEach((p) => (p.mesh.geometry = geo)); old.dispose(); work.forEach(placeSticker);
   }
 
   // hover: tilt toward the pointer while it is over the current pill
