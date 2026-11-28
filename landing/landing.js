@@ -596,6 +596,9 @@ IDS.forEach((id) => { const o = makeObject(id); o.visible = false; curScene.add(
 // the nav (v3): a small glass pill that opens on hover (CSS); the half-moon in its middle is the light / dark switch
 const nav = document.getElementById('nav');
 document.getElementById('navTheme').addEventListener('click', (e) => { e.stopPropagation(); toggleTheme(); });
+// a click folds the nav straight back to the pill; it opens again once the pointer has left and come back
+nav.addEventListener('click', () => { nav.classList.add('shut'); document.activeElement?.blur?.(); });
+nav.addEventListener('pointerleave', () => nav.classList.remove('shut'));
 // its progress fill: the work pill's jelly, drawn small into a canvas every frame (value noise, domain-warped)
 const navWave = document.getElementById('navWave'), nwx = navWave.getContext('2d');
 const NW = navWave.width, NH = navWave.height, nwImg = nwx.createImageData(NW, NH);
