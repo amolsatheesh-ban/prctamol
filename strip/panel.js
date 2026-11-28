@@ -3,13 +3,13 @@
 
 export const DEFAULTS = {
   // idle float
-  driftY: 0.05, driftX: 0.02, driftSpeed: 0.4, float: 0.015, floatSpeed: 0.7,
+  driftY: 0.04, driftX: 0.025, driftSpeed: 0.82, float: 0.012, floatSpeed: 0.2,
   // hover tilt
-  tiltLR: 0.28, tiltUD: 0.14, tiltEase: 0.06,
+  tiltLR: 0.07, tiltUD: 0.05, tiltEase: 0.15,
   // holographic foil
-  holo: 1, holoIOR: 2.3, holoMin: 280, holoMax: 760, foilRough: 0.16, foilReflect: 1.5, holoShift: 1.6,
+  holo: 1, holoIOR: 1.85, holoMin: 130, holoMax: 350, foilRough: 0.29, foilReflect: 0.9, holoShift: 1.6,
   // light
-  expDark: 0.72, expLight: 0.88, env: 1.3, envRotX: -0.25, envRotY: 0.6, sweep: 0, glow: 0.32,
+  expDark: 0.74, expLight: 0.82, env: 1.2, envRotX: -0.28, envRotY: 0.55, sweep: 0, glow: 0.34,
   // the pill (work page, left)
   jelly: 0.5, jellyFlow: 0.35, jellyScale: 1, frost: 4, rim: 1, slideSec: 3.2, sideImage: 0.85, milk: 0.3,
   pW: 1.45, pH: 0.66, pD: 0.82, defocus: 0.45,
@@ -22,7 +22,7 @@ export const DEFAULTS = {
   lpPx: 46, lpThick: 0.32, lpDome: 0.03, lpEdge: 0.12, lpHolo: 0.9, lpThrobSpeed: 0.5, lpThrobDepth: 0.75, lpRough: 0.68, lpShine: 0.6,
   lpFloat: 0.08, lpFloatSpeed: 0.9, lpSpin: 0.25, lpTilt: 0.35,
   // landing: the explosion behind it
-  rpRings: 2, rpSpeed: 2.6, rpWidth: 1.6, rpGap: 0.3, rpFlow: 0.4, rpBand: 0.6, rpGain: 1,
+  rpRings: 2, rpSpeed: 3.9, rpWidth: 1.6, rpGap: 0.3, rpFlow: 0.4, rpBand: 0.6, rpGain: 1,
   wmSize: 64, wmGap: 4, wmNudge: 0, wmDur: 0.9, wmDelay: 0.12, wmCentre: 1, wmCentreEase: 0.06, exOn: 0, f3Delay: 1.8, f3Dur: 0.9, f3Blur: 24, f3Ease: 0.05, scrollSpeed: 1, scrollEase: 0.12, f3Row: 0.62, carSize: 160, carSpace: 150, curSize: 44, stkSize: 150, stkGap: 70, stkAngle: 1, stkH: 0.28, stkFoil: 1, stkInk: 0.55, arcY: 160, arcR: 560, artTop: 440, artSide: 220, artPad: 20, sideGap: 40, sideScale: 1.35, sideDrop: 70, badgeFrom: 0.05, badgeTo: 0.55, badgeY: 47, badgeSize: 34, brush: 5,
   exSize: 0.5, exDur: 1, exFps: 12, exSpikes: 16, exLen: 2.6, exWidth: 0.2, exJag: 0.7, exShards: 12, exShardSpeed: 3.2,
   exGlow: 3.2, exHue: 8, exShake: 0.06,
@@ -136,7 +136,8 @@ const MIGRATIONS = {
   home3: ['arcY', 'artTop', 'artSide', 'artPad', 'badgeY', 'badgeSize', 'stkH'],
   hero2: ['carSize'],
   brush2: ['brush'],
-  scroll2: ['scrollGap', 'scrollNeed', 'springK'],   // his call (28 Nov): shorter pause between projects, quicker glide
+  scroll2: ['scrollGap', 'scrollNeed', 'springK'],
+  tune1: ["driftY", "driftX", "driftSpeed", "float", "floatSpeed", "tiltLR", "tiltUD", "tiltEase", "holo", "holoIOR", "holoMin", "holoMax", "foilRough", "foilReflect", "expDark", "expLight", "env", "envRotX", "envRotY", "sweep", "glow", "rpSpeed"],   // his saved TUNE values (from his Chrome, 28 Nov) are now the defaults; ripple 1.5x faster   // his call (28 Nov): shorter pause between projects, quicker glide
   stickers2: ['stkSize', 'stkGap'],
   closer: ['carSpace', 'curSize'],
   objects3d: ['carSize', 'carSpace', 'curSize'],
