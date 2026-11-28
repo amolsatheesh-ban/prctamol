@@ -417,6 +417,49 @@ idCard.addEventListener('click', () => {   // once the card is up, a click turns
   if (scroll.y < ABOUT_AT() - 2) return;
   scroll.target = scroll.y > ABOUT_AT() + FLIP_LEN() / 2 ? ABOUT_AT() : END();
 });
+// ---------------------------------------------------------------- contact stickers round the card
+// Each is a die-cut sticker from his Figma (about/stickers/<id>.png). Their white border is recoloured to #FFFDF3
+// on load (his call), so any export works. Spots and angles are shuffled on every visit. A missing file just hides.
+const RESUME_URL = null;   // TODO: his resume Drive link (not given yet); until then the sticker says "soon"
+const CONTACT = [
+  { id: 'mail', href: 'mailto:amol.satheesh@gmail.com' },
+  { id: 'behance', href: 'https://www.behance.net/amolsatheeshps' },
+  { id: 'phone', pop: true },
+  { id: 'resume', href: RESUME_URL },
+];
+const SPOTS = [[-6, 12], [-9, 62], [6, 104], [44, 110], [88, 107], [106, 70], [104, 18], [70, -9], [24, -10]];   // % of the card, all outside its edge
+const phonePop = document.getElementById('phonePop');
+phonePop.addEventListener('click', () => phonePop.classList.remove('on'));
+addEventListener('keydown', (e) => { if (e.key === 'Escape') phonePop.classList.remove('on'); });
+function cream(img) {   // white border -> #FFFDF3
+  const c = Object.assign(document.createElement('canvas'), { width: img.naturalWidth, height: img.naturalHeight }), g = c.getContext('2d');
+  g.drawImage(img, 0, 0);
+  try {
+    const d = g.getImageData(0, 0, c.width, c.height), a = d.data;
+    for (let i = 0; i < a.length; i += 4) if (a[i + 3] > 0 && a[i] > 232 && a[i + 1] > 232 && a[i + 2] > 232) { a[i] = 255; a[i + 1] = 253; a[i + 2] = 243; }
+    g.putImageData(d, 0, 0); return c.toDataURL('image/png');
+  } catch { return img.src; }
+}
+{
+  const wrap = document.getElementById('cardWrap');
+  const spots = SPOTS.slice().sort(() => Math.random() - 0.5);
+  CONTACT.forEach((c, i) => {
+    const el = Object.assign(document.createElement(c.href ? 'a' : 'button'), { className: 'c-stk', title: c.id });
+    if (c.href) { el.href = c.href; if (c.href.startsWith('http')) { el.target = '_blank'; el.rel = 'noopener'; } }
+    else Object.assign(el.style, { border: 0, padding: 0, background: 'none' });
+    const [x, y] = spots[i];
+    el.style.left = `${x}%`; el.style.top = `${y}%`; el.style.setProperty('--r', `${(Math.random() * 2 - 1) * 16}deg`);
+    el.innerHTML = '<span class="soon">soon</span>';
+    const img = new Image();
+    img.onload = () => { const out = new Image(); out.src = cream(img); out.alt = c.id; el.style.width = `${(17 * Math.sqrt(img.naturalWidth / img.naturalHeight)).toFixed(2)}%`; el.prepend(out); wrap.append(el); };   // same area each, whatever the shape
+    img.src = `../about/stickers/${c.id}.png`;
+    el.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (c.pop) { e.preventDefault(); phonePop.classList.add('on'); }
+      else if (!c.href) { e.preventDefault(); el.classList.add('say'); setTimeout(() => el.classList.remove('say'), 1400); }
+    });
+  });
+}
 function scrollStep(dt) {
   scroll.y += (scroll.target - scroll.y) * (1 - Math.exp(-dt * P.scrollEase * 60));
   if (Math.abs(scroll.target - scroll.y) < 0.3) scroll.y = scroll.target;

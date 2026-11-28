@@ -160,7 +160,8 @@
     #about { position: fixed; inset: 0; z-index: 4; display: grid; place-items: center; perspective: 1800px;
       transform: translate3d(0, 100vh, 0); pointer-events: none; }
     .atabout #about { pointer-events: auto; }
-    .id-card { position: relative; width: min(40vw, calc((100vh - 320px) * 1.756), 600px); aspect-ratio: 1043 / 594; transform-style: preserve-3d;
+    .card-wrap { position: relative; width: min(40vw, calc((100vh - 320px) * 1.756), 600px); aspect-ratio: 1043 / 594; }
+    .id-card { position: relative; width: 100%; height: 100%; transform-style: preserve-3d;
       transform: rotateX(var(--rx, 0deg)) rotateY(calc(var(--flip, 0) * 180deg + var(--ry, 0deg))); cursor: pointer; }
     .id-face { position: absolute; inset: 0; border-radius: 5.43% / 8.42%; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden;
       background: #fff var(--img) 50% 38.1% / 104.03% 107.07% no-repeat;   /* the Figma renders carry a shadow margin (21 px sides, 16 top) */ box-shadow: 0 30px 60px -25px #000a, 0 0 0 1px #0001; }
@@ -180,6 +181,21 @@
       background: radial-gradient(circle at calc(var(--mx, .5) * 100%) calc(var(--my, .5) * 100%), #fffd, #fff0 45%); }
     .about-hint { position: absolute; bottom: calc(40px * var(--s, 1)); left: 50%; transform: translateX(-50%); color: var(--fg); opacity: .45;
       font: 500 calc(13px * var(--s, 1)) Indivisible, "SF Pro Display", -apple-system, Inter, sans-serif; }
+    /* contact stickers round the card (his Figma 725:249): mail, behance, phone, resume; random spots each visit */
+    .c-stk { position: absolute; width: 19%; transform: translate(-50%, -50%) rotate(var(--r, 0deg)); cursor: pointer; z-index: 2;
+      transition: transform .35s cubic-bezier(.3, 1.4, .5, 1), filter .35s; filter: drop-shadow(0 6px 10px #0005); }
+    .c-stk:hover { transform: translate(-50%, -50%) rotate(calc(var(--r, 0deg) * .4)) scale(1.1); filter: drop-shadow(0 12px 18px #0006); }
+    .c-stk img { width: 100%; display: block; pointer-events: none; }
+    .c-stk .soon { position: absolute; left: 50%; top: 105%; transform: translateX(-50%); font: 500 12px Indivisible, "SF Pro Display", -apple-system, Inter, sans-serif; color: var(--fg); opacity: 0; transition: opacity .2s; white-space: nowrap; }
+    .c-stk.say .soon { opacity: .7; }
+    /* the phone number: pops up over a blurred page */
+    .phone-pop { position: fixed; inset: 0; z-index: 2147483500; display: grid; place-items: center; background: color-mix(in srgb, var(--bg) 35%, transparent);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); opacity: 0; pointer-events: none; transition: opacity .3s; }
+    .phone-pop.on { opacity: 1; pointer-events: auto; }
+    .phone-pop .pp { text-align: center; color: var(--fg); font: 500 15px Indivisible, "SF Pro Display", -apple-system, Inter, sans-serif; transform: scale(.9); transition: transform .35s cubic-bezier(.3, 1.4, .5, 1); }
+    .phone-pop.on .pp { transform: none; }
+    .phone-pop .pp a { display: block; margin-top: 10px; color: var(--fg); text-decoration: none; font-size: clamp(28px, 5vw, 56px); font-weight: 600; letter-spacing: .02em; }
+    .phone-pop .pp small { display: block; margin-top: 14px; opacity: .5; }
   </style>
   <script type="importmap">
     { "imports": { "three": "../lib/three.module.js", "three/addons/environments/RoomEnvironment.js": "../lib/RoomEnvironment.js" } }
@@ -208,11 +224,12 @@
     <a href="#" data-go="about">about</a><a href="#" data-go="contact">contact</a>
   </nav>
   <div class="wardrobe" id="wardrobe" title="choose your pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="3" width="15" height="16.5" rx="1.5"/><path d="M12 3v16.5M10 10.5v2M14 10.5v2M6.5 19.5V21M17.5 19.5V21"/></svg></div>
-  <section id="about"><div class="id-card" id="idCard">
+  <section id="about"><div class="card-wrap" id="cardWrap"><div class="id-card" id="idCard">
     <div class="id-face front"><div class="id-holo"></div><div class="id-glare"></div><img class="id-graf" src="../about/graffiti.png" alt=""></div>
     <div class="id-face back"><div class="id-holo"></div><div class="id-glare"></div><img class="id-photo" src="../about/photo.png" alt=""><img class="id-spark" src="../about/spark.png" alt=""></div>
-  </div><div class="about-hint">scroll or click to flip</div></section>
+  </div></div><div class="about-hint">scroll or click to flip</div></section>
+  <div class="phone-pop" id="phonePop"><div class="pp">call or text<a href="tel:+918281519726">+91 82815 19726</a><small>click anywhere to close</small></div></div>
   <iframe id="work" title="work" tabindex="-1"></iframe>
-  <script type="module" src="landing.js?v=202611281624"></script>
+  <script type="module" src="landing.js?v=202611281652"></script>
 </body>
 </html>
