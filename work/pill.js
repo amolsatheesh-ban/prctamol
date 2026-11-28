@@ -34,7 +34,7 @@ const VERT = /* glsl */ `
   }`;
 const FRAG = /* glsl */ `
   uniform sampler2D uA, uB;
-  uniform float uAspA, uAspB, uMix, uT, uJelly, uFlow, uScale, uFrost, uRim, uFade, uSide, uMilk, uDefocus, uShow;
+  uniform float uAspA, uAspB, uMix, uT, uJelly, uFlow, uScale, uFrost, uRim, uFade, uSide, uMilk, uDefocus, uShow, uGray;
   uniform vec3 uHalf, p0, p1, p2, p3, p4, uRimCol;
   varying vec3 vP; varying vec3 vNo; varying vec3 vN; varying vec3 vV;
 
@@ -102,6 +102,7 @@ const FRAG = /* glsl */ `
     // out of focus: the picture melts into the jelly and the silhouette goes soft
     col = mix(col, mix(holo, milk, 0.45), uDefocus * 0.55);
 
+    col = mix(col, vec3(dot(col, vec3(0.299, 0.587, 0.114))) * 0.8, uGray);   // the pills not in front go grey, so the selected one stands out (his call)
     gl_FragColor = vec4(col, 1.0);   // always fully opaque: no fades anywhere
   }`;
 
@@ -114,7 +115,7 @@ function makePill(project) {
   const u = {
     uA: { value: null }, uB: { value: null }, uAspA: { value: 1 }, uAspB: { value: 1 }, uMix: { value: 0 }, uT: { value: 0 },
     uJelly: { value: 0 }, uFlow: { value: 0 }, uScale: { value: 1 }, uFrost: { value: 0 }, uRim: { value: 0 }, uFade: { value: 1 },
-    uSide: { value: 1 }, uMilk: { value: 0 }, uDefocus: { value: 0 }, uShow: { value: 0 },
+    uSide: { value: 1 }, uMilk: { value: 0 }, uDefocus: { value: 0 }, uShow: { value: 0 }, uGray: { value: 1 },
     uHalf: { value: HALF }, uRimCol: { value: rgb(0x8dff5a) },
     p0: { value: PALETTE[0] }, p1: { value: PALETTE[1] }, p2: { value: PALETTE[2] }, p3: { value: PALETTE[3] }, p4: { value: PALETTE[4] },
   };
@@ -186,6 +187,9 @@ async function placeSticker(p) {
   const g = new DecalGeometry(shape, pos, rot, new THREE.Vector3(w, h, HALF.z));
   const mat = new THREE.MeshBasicMaterial({ map: st.t, transparent: true, alphaTest: 0.35, depthWrite: false, toneMapped: false,
     polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
+  mat.userData.gray = { value: 1 };   // the sticker greys out with its pill
+  mat.onBeforeCompile = (sh) => { sh.uniforms.uGray = mat.userData.gray;
+    sh.fragmentShader = 'uniform float uGray;\n' + sh.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\n  gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(dot(gl_FragColor.rgb, vec3(0.299, 0.587, 0.114))) * 0.8, uGray);'); };
   p.decal = new THREE.Mesh(g, mat); p.decal.renderOrder = 2; p.mesh.add(p.decal);
 }
 work.forEach(placeSticker);
@@ -473,6 +477,8 @@ renderer.setAnimationLoop((now) => {
     u.uDefocus.value = 0;
     p.show += ((front ? 1 : 0) - p.show) * (1 - Math.exp(-Math.min(0.5, realDt) * 2.7));   // real time: done in ~1 s even if frames are slow   // time-based: same speed at any frame rate   // the picture flows in on the selected pill and back out of the others
     u.uShow.value = p.show;
+    u.uGray.value = 1 - p.show;   // colour comes in with the selection
+    if (p.decal) p.decal.material.userData.gray.value = 1 - p.show;
     // slideshow only on the pill at the front
     if (front && !p.busy && u.uA.value && far < 0.2) {
       p.clock += dt;
