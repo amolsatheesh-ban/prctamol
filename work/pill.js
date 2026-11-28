@@ -356,6 +356,7 @@ addEventListener('wheel', (e) => {
   locked = false;
   if (now - lastStep < S.minStep) return;   // two steps never land in the same instant
   acc += d;
+  if (notch) acc = Math.sign(d) * Math.max(Math.abs(acc), S.flickNeed);   // a mouse-wheel notch is always one whole project
   if (Math.abs(acc) < S.flickNeed) return;
   const dir = Math.sign(acc); acc = 0;
   const to = W.current + dir;
