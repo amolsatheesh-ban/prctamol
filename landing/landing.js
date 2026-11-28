@@ -381,6 +381,7 @@ function nudge(dy, fromWork = false) {
 addEventListener('message', (e) => { if (e.data?.prct === 'wheel') nudge(e.data.dy, true); if (e.data?.prct === 'up') scroll.target = 0; });
 let carAcc = 0, carLast = 0;
 addEventListener('wheel', (e) => {
+  if (wardWheel(e)) return;   // over the open wardrobe: the wheel turns its ring, not the page
   if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) {   // sideways (trackpad swipe or shift + wheel): through the objects
     if (!carOn()) return;
     carAcc += e.deltaX;
@@ -592,14 +593,89 @@ const sideHost = document.getElementById('heroStickers');
 const sideStk = initStickers({ host: sideHost, files: ['visual.png', 'uiux.png'], peelAt: [2, 0], tilt: 1 });
 const badges = {};   // the chosen object, small, in the top-centre slot: one instance per object, on the cursor layer
 IDS.forEach((id) => { const o = makeObject(id); o.visible = false; curScene.add(o); badges[id] = o; });
-const badgeHot = document.getElementById('badgeHot');
-badgeHot.addEventListener('click', (e) => { e.stopPropagation(); toggleTheme(); });   // the pill is the light / dark switch
-// the nav: hover the pill and the capsule opens out from it; it stays open while the pointer is on it
+// the nav (v3): a small glass pill that opens on hover (CSS); the half-moon in its middle is the light / dark switch
 const nav = document.getElementById('nav');
-let navClose = 0;
-badgeHot.addEventListener('pointerenter', () => { clearTimeout(navClose); nav.classList.add('open'); });
-nav.addEventListener('pointerenter', () => clearTimeout(navClose));
-nav.addEventListener('pointerleave', () => { navClose = setTimeout(() => nav.classList.remove('open'), 260); });
+document.getElementById('navTheme').addEventListener('click', (e) => { e.stopPropagation(); toggleTheme(); });
+// its progress fill: the work pill's jelly, drawn small into a canvas every frame (value noise, domain-warped)
+const navWave = document.getElementById('navWave'), nwx = navWave.getContext('2d');
+const NW = navWave.width, NH = navWave.height, nwImg = nwx.createImageData(NW, NH);
+const hsh = (x, y) => { const h = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return h - Math.floor(h); };
+const vnoise = (x, y) => { const ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy, ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy);
+  const a = hsh(ix, iy), b = hsh(ix + 1, iy), c = hsh(ix, iy + 1), d = hsh(ix + 1, iy + 1); return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy; };
+const fbm = (x, y) => vnoise(x, y) * 0.55 + vnoise(x * 2.1 + 5.2, y * 2.1 + 1.3) * 0.3 + vnoise(x * 4.3 + 9.1, y * 4.3 + 4.7) * 0.15;
+const hexRGB = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+function navWaveStep(t) {
+  if (!root.classList.contains('nav-on')) return;
+  const pal = (NAV_PAL[car.chosen] || NAV_PAL.prct).map(hexRGB), d = nwImg.data;
+  for (let y = 0; y < NH; y++) for (let x = 0; x < NW; x++) {
+    const u = x / NH * 0.9, v = y / NH * 0.9;
+    const wx = fbm(u + t * 0.25, v - t * 0.1), wy = fbm(u - t * 0.15 + 3.1, v + t * 0.2 + 7.7);   // warp: the waves roll through each other
+    const k = ((fbm(u + wx * 1.6 + t * 0.12, v + wy * 1.6) * 1.5 + u * 0.08) % 1) * 5;
+    const i = Math.floor(k), f = k - i, sm = f * f * (3 - 2 * f), A = pal[i % 5], B = pal[(i + 1) % 5], o = (y * NW + x) * 4;
+    d[o] = A[0] + (B[0] - A[0]) * sm; d[o + 1] = A[1] + (B[1] - A[1]) * sm; d[o + 2] = A[2] + (B[2] - A[2]) * sm; d[o + 3] = 255;
+  }
+  nwx.putImageData(nwImg, 0, 0);
+}
+// the wardrobe: a circle top right on the nav line. Hover it and every pill comes round it on a ring; the wheel
+// turns the ring. The one at the bottom-left of the circle is the one you wear (a little bigger). Pills that end
+// up off screen go faint. The circle never moves.
+const wardEl = document.getElementById('wardrobe');
+const ward = { open: false, k: 0, pos: IDS.indexOf(car.chosen), acc: 0, last: 0, close: 0, objs: {} };
+IDS.forEach((id) => {
+  const o = makeObject(id); o.visible = false;
+  o.traverse((m) => { if (m.material) { m.material = m.material.clone(); m.material.transparent = true; } });
+  curScene.add(o); ward.objs[id] = o;
+});
+const wardZone = Object.assign(document.createElement('div'), { className: 'ward-zone' });   // catches the pointer over the ring (it can hang over the work frame)
+wardZone.style.cssText = 'position:fixed;z-index:2147483000;border-radius:50%;pointer-events:none;';
+document.body.append(wardZone);
+const wardC = () => { const r = wardEl.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, r: r.width / 2 }; };
+const WARD_R = () => 64 * frameS();
+const inWard = (x, y) => { const c = wardC(), dd = Math.hypot(x - c.x, y - c.y); return dd < c.r + 4 || (ward.open && dd < WARD_R() + 30 * frameS()); };
+addEventListener('pointermove', (e) => {
+  const on = root.classList.contains('nav-on') && inWard(e.clientX, e.clientY);
+  if (on) { clearTimeout(ward.close); ward.close = 0; ward.open = true; }
+  else if (ward.open && !ward.close) ward.close = setTimeout(() => { ward.open = false; ward.close = 0; }, 350);
+});
+function wardWheel(e) {   // true when the wardrobe took the wheel
+  if (!ward.open || !inWard(e.clientX, e.clientY)) return false;
+  ward.acc += e.deltaY + e.deltaX;
+  const now = performance.now();
+  if (Math.abs(ward.acc) > 40 && now - ward.last > 160) { stepCar(Math.sign(ward.acc)); ward.acc = 0; ward.last = now; }
+  return true;
+}
+addEventListener('click', (e) => {   // click a pill on the ring to wear it
+  if (!ward.open) return;
+  for (const id of IDS) { const o = ward.objs[id]; if (o.visible && o.userData.sx !== undefined && Math.hypot(e.clientX - o.userData.sx, e.clientY - o.userData.sy) < o.userData.sr) { choose(id); break; } }
+}, true);
+function wardStep(t, dt) {
+  const n = IDS.length, target = IDS.indexOf(car.chosen);
+  let dd = ((target - ward.pos) % n + n) % n; if (dd > n / 2) dd -= n;
+  ward.pos += dd * (1 - Math.exp(-dt * 10));
+  ward.k += ((ward.open && root.classList.contains('nav-on') ? 1 : 0) - ward.k) * (1 - Math.exp(-dt * 9));
+  const c = wardC(), sc = frameS(), R = WARD_R() * (0.35 + 0.65 * ward.k);
+  const zr = WARD_R() + 30 * sc;
+  Object.assign(wardZone.style, { left: `${c.x - zr}px`, top: `${c.y - zr}px`, width: `${zr * 2}px`, height: `${zr * 2}px`, pointerEvents: ward.open ? 'auto' : 'none' });
+  const cu = (2 * curCam.position.z * Math.tan(THREE.MathUtils.degToRad(curCam.fov / 2))) / innerHeight;
+  const A0 = Math.PI * 0.75, STEP = (Math.PI * 2) / n;   // bottom-left of the circle: the one you wear
+  IDS.forEach((id, i) => {
+    const o = ward.objs[id];
+    let rel = ((i - ward.pos) % n + n) % n; if (rel > n / 2) rel -= n;
+    o.visible = ward.k > 0.02;
+    if (!o.visible) return;
+    const a = A0 + rel * STEP, x = c.x + Math.cos(a) * R, y = c.y + Math.sin(a) * R;
+    const near = Math.max(0, 1 - Math.abs(rel));
+    const size = (22 + 12 * near) * sc * ward.k;
+    const off = x > innerWidth - size * 0.3 || y < size * 0.3 || x < 0 || y > innerHeight;   // off the screen: faint
+    o.userData.op = (o.userData.op ?? 1) + ((off ? 0.25 : 1) - (o.userData.op ?? 1)) * (1 - Math.exp(-dt * 10));
+    const op = o.userData.op * Math.min(1, ward.k * 1.5);
+    o.traverse((m) => { if (m.material) m.material.opacity = op; });
+    o.position.set((x - innerWidth / 2) * cu, -(y - innerHeight / 2) * cu, 0);
+    o.scale.setScalar(Math.max(0.0001, (size / 2) * cu));
+    o.rotation.set(0.25 + 0.08 * Math.sin(t * 0.7 + i), 0.35 * Math.sin(t * 0.5 + i), 0);
+    o.userData.sx = x; o.userData.sy = y; o.userData.sr = size * 0.6;
+  });
+}
 document.querySelectorAll('.nav-menu [data-go], .navbar [data-go]').forEach((a) => a.addEventListener('click', (e) => {
   e.preventDefault(); e.stopPropagation();
   const go = a.dataset.go;
@@ -643,25 +719,26 @@ function heroStep(t) {
   root.style.setProperty('--away', away);
   const src = car.items.find((o) => o.userData.id === car.chosen);
   for (const id of IDS) {
-    const b = badges[id]; b.visible = hero.on && hero.k > 0.9 && away > 0.001 && id === car.chosen;
+    const b = badges[id]; b.visible = hero.on && hero.k > 0.9 && away > 0.001 && away < 0.985 && id === car.chosen;
     if (!b.visible) continue;
     // where the chosen one sits in the picker right now (on screen, scrolled with the hero)
     bp.copy(src.position).project(camera);
     const fx = (bp.x * 0.5 + 0.5) * innerWidth, fy = (-bp.y * 0.5 + 0.5) * innerHeight - scroll.y;
-    const tx = innerWidth / 2, ty = P.badgeY * sc;
+    const wc = wardC(), tx = wc.x, ty = wc.y;   // scrolling off the hero: the chosen pill flies into the wardrobe
     const k = away * away * (3 - 2 * away);
     const x = fx + (tx - fx) * k, y = fy + (ty - fy) * k;
-    const fromSize = P.carSize * sc, size = fromSize + (P.badgeSize - fromSize) * k;
+    const fromSize = P.carSize * sc, size = fromSize + (wc.r * 1.2 - fromSize) * k;
     const cu = (2 * curCam.position.z * Math.tan(THREE.MathUtils.degToRad(curCam.fov / 2))) / innerHeight;
     b.position.set((x - innerWidth / 2) * cu, -(y - innerHeight / 2) * cu, 0);   // on the focus plane, so it lands exactly where aimed
     b.scale.setScalar(Math.max(0.0001, (size / 2) * cu));
     b.rotation.set(0.25 + 0.08 * Math.sin(t * 0.7), 0.35 * Math.sin(t * 0.5), 0);
   }
   const navOn = away > 0.9;
-  badgeHot.style.pointerEvents = navOn ? 'auto' : 'none';
   root.classList.toggle('nav-on', navOn);
-  if (!navOn) nav.classList.remove('open');
-  nav.style.top = `${P.badgeY * sc}px`;   // centred on the pill, wherever the knob puts it
+  nav.style.top = `${P.badgeY * sc}px`; wardEl.style.top = `${P.badgeY * sc}px`;   // the nav and the wardrobe share one line
+  navWaveStep(t);
+  const nowT = performance.now(), wdt = Math.min(0.05, (nowT - (ward.tl || nowT)) / 1000); ward.tl = nowT;
+  wardStep(t, wdt);
   nav.style.setProperty('--p', navProgress().toFixed(4));
 }
 let pointer = null;

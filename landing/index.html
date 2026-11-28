@@ -113,46 +113,44 @@
     /* the nav (his Figma, 27 Nov): hover the chosen pill in the top centre and a capsule opens out from it:
        works · gallery · [pill] · about · contact. The capsule's fill is the scroll progress, painted in the
        work pill's jelly gradient, recoloured for whichever cursor object was chosen; it flows and throbs. */
-    html { --nav-glass: #ffffff14; --nav-fg: #fff; --nav-fill: .62; }
-    html[data-theme="light"] { --nav-glass: #ffffff66; --nav-fg: #111; --nav-fill: .8; }
+    /* nav v3 (his, 28 Nov): at rest a small 2:1 glass pill holding the scroll progress as the work pill's
+       jelly waves; hover it and it opens into works · gallery · ◐ · about · contact. */
+    html { --nav-fg: #fff; --glass-hi: #ffffffb3; --glass-lo: #ffffff10; --nav-fill: .9; }
+    html[data-theme="light"] { --nav-fg: #111; --glass-hi: #ffffffee; --glass-lo: #ffffff55; --nav-fill: .95; }
     .nav-menu { position: fixed; z-index: 2147483001; left: 50%; top: calc(47px * var(--s, 1)); transform: translate(-50%, -50%);
-      --h: calc(40px * var(--s, 1)); width: calc(400px * var(--s, 1)); height: var(--h);
-      display: grid; grid-template-columns: 1fr 1fr var(--h) 1fr 1fr; align-items: center; justify-items: center;
-      pointer-events: none; font: 500 calc(14px * var(--s, 1)) Indivisible, "SF Pro Display", -apple-system, Inter, sans-serif; }
-    /* frosted glass: whatever scrolls under it shows through, blurred */
-    .nav-bar { position: absolute; inset: 0; border-radius: calc(var(--h) / 2); overflow: hidden; background: var(--nav-glass);
-      backdrop-filter: blur(18px) saturate(1.5); -webkit-backdrop-filter: blur(18px) saturate(1.5);
-      box-shadow: 0 8px 24px -12px #0006, inset 0 0 0 1px color-mix(in srgb, var(--nav-fg) 14%, transparent);
-      clip-path: inset(0 calc(50% - var(--h) / 2) round calc(var(--h) / 2)); opacity: 0;
-      transition: clip-path .5s cubic-bezier(.3, 1.25, .5, 1), opacity .25s; }
-    /* the progress fill: jelly like the work pill, blobs of the palette drifting through each other and throbbing;
-       a soft-edged mask reveals it up to the scroll progress */
-    .nav-fill { position: absolute; inset: 0; opacity: var(--nav-fill); overflow: hidden;
-      background: linear-gradient(90deg, var(--c4), var(--c0) 35%, var(--c2) 70%, var(--c4));
-      -webkit-mask: linear-gradient(90deg, #000 calc(var(--p, 0) * 100% - 28px), transparent calc(var(--p, 0) * 100% + 12px));
-      mask: linear-gradient(90deg, #000 calc(var(--p, 0) * 100% - 28px), transparent calc(var(--p, 0) * 100% + 12px));
-      animation: navThrob 2.4s ease-in-out infinite; }
-    .nav-fill i { position: absolute; width: 26%; aspect-ratio: 1; border-radius: 50%; filter: blur(9px); top: -90%; }
-    .nav-fill i:nth-child(1) { background: var(--c1); left: -8%; animation: blobA 5.2s ease-in-out infinite alternate; }
-    .nav-fill i:nth-child(2) { background: var(--c3); left: 30%; animation: blobB 6.6s ease-in-out infinite alternate; }
-    .nav-fill i:nth-child(3) { background: var(--c0); left: 62%; animation: blobC 4.4s ease-in-out infinite alternate; }
-    .nav-fill i:nth-child(4) { background: var(--c4); left: 80%; top: -60%; animation: blobC 7.1s ease-in-out infinite alternate-reverse; }
-    @keyframes blobA { to { transform: translate(55%, 45%) scale(1.35); } }
-    @keyframes blobB { to { transform: translate(-45%, 60%) scale(.8); } }
-    @keyframes blobC { to { transform: translate(-30%, 35%) scale(1.25); } }
-    @keyframes navThrob { 50% { filter: brightness(1.18) saturate(1.35); } }
-    .nav-menu .badge-hot { position: static; grid-column: 3; width: var(--h); height: var(--h); margin: 0; border-radius: 50%; cursor: pointer; pointer-events: none; z-index: 1; }
-    .nav-on .nav-menu .badge-hot { pointer-events: auto; }
-    .nav-menu a { position: relative; z-index: 1; color: var(--fg); text-decoration: none; padding: 8px 4px; text-shadow: 0 0 8px color-mix(in srgb, var(--bg) 55%, transparent);   /* white in dark, black in light */
-      opacity: 0; transform: translateX(var(--from, 0)) scale(.6); transition: transform .45s cubic-bezier(.3, 1.3, .5, 1), opacity .25s; }
-    .nav-menu a[data-go="works"] { grid-column: 1; --from: 150px; } .nav-menu a[data-go="gallery"] { grid-column: 2; --from: 70px; }
-    .nav-menu a[data-go="about"] { grid-column: 4; --from: -70px; } .nav-menu a[data-go="contact"] { grid-column: 5; --from: -150px; }
+      --h: calc(30px * var(--s, 1)); width: calc(var(--h) * 2); height: var(--h); border-radius: calc(var(--h) / 2);
+      display: grid; grid-template-columns: 1fr 1fr calc(var(--h) * .9) 1fr 1fr; align-items: center; justify-items: center;
+      transition: width .5s cubic-bezier(.3, 1.2, .5, 1);
+      font: 500 calc(13px * var(--s, 1)) Indivisible, "SF Pro Display", -apple-system, Inter, sans-serif; }
     html:not(.nav-on) .nav-menu { visibility: hidden; }
-    .nav-on .nav-menu.open { pointer-events: auto; }
-    .nav-on .nav-menu.open .nav-bar { clip-path: inset(0 0 round calc(var(--h) / 2)); opacity: 1; }
-    .nav-on .nav-menu.open a { transform: none; opacity: 1; }
+    .nav-menu:hover, .nav-menu:focus-within { width: calc(380px * var(--s, 1)); }
+    /* glass: a clear body with a bright rim, a top highlight and a soft inner shade; only a touch of blur */
+    .nav-bar { position: absolute; inset: 0; border-radius: inherit; overflow: hidden;
+      background: linear-gradient(180deg, var(--glass-lo), #ffffff05 60%, #ffffff14);
+      backdrop-filter: blur(3px) saturate(1.8) brightness(1.08); -webkit-backdrop-filter: blur(3px) saturate(1.8) brightness(1.08);
+      box-shadow: inset 0 1px 1px var(--glass-hi), inset 0 -1px 2px #0000004d, inset 0 0 0 1px #ffffff2e, 0 6px 18px -8px #0008; }
+    .nav-bar::after { content: ""; position: absolute; left: 8%; right: 8%; top: 6%; height: 38%; border-radius: 999px;
+      background: linear-gradient(#ffffff73, #ffffff00); pointer-events: none; }
+    /* the progress: jelly waves drawn live into a canvas, revealed up to the scroll progress */
+    .nav-wave { position: absolute; inset: 0; width: 100%; height: 100%; opacity: var(--nav-fill); filter: blur(1.5px) saturate(1.2);
+      -webkit-mask: linear-gradient(90deg, #000 calc(var(--p, 0) * 100% - 10px), transparent calc(var(--p, 0) * 100% + 6px));
+      mask: linear-gradient(90deg, #000 calc(var(--p, 0) * 100% - 10px), transparent calc(var(--p, 0) * 100% + 6px)); }
+    .nav-menu a, .nav-theme { position: relative; z-index: 1; opacity: 0; pointer-events: none; transform: scale(.6); transition: transform .4s cubic-bezier(.3, 1.3, .5, 1), opacity .2s; }
+    .nav-menu a { color: var(--nav-fg); text-decoration: none; padding: 6px 4px; white-space: nowrap; text-shadow: 0 0 8px color-mix(in srgb, var(--bg) 55%, transparent); }
+    .nav-menu a[data-go="works"] { grid-column: 1; } .nav-menu a[data-go="gallery"] { grid-column: 2; }
+    .nav-menu a[data-go="about"] { grid-column: 4; } .nav-menu a[data-go="contact"] { grid-column: 5; }
+    .nav-theme { grid-column: 3; width: calc(14px * var(--s, 1)); height: calc(14px * var(--s, 1)); border-radius: 50%; border: 1.5px solid var(--nav-fg); padding: 0; cursor: pointer;
+      background: linear-gradient(90deg, var(--nav-fg) 50%, transparent 50%); }
+    .nav-menu:hover a, .nav-menu:hover .nav-theme, .nav-menu:focus-within a, .nav-menu:focus-within .nav-theme { opacity: 1; transform: none; pointer-events: auto; transition-delay: .12s; }
     .nav-menu a:hover { text-decoration: underline; text-underline-offset: 4px; }
     .nav-menu a.soon::after { content: " · soon"; opacity: .6; }
+    /* the wardrobe: top right, on the nav line. Hover it and the pills come round it; scroll to pick */
+    .wardrobe { position: fixed; z-index: 2147483001; right: calc(50px * var(--s, 1)); top: calc(47px * var(--s, 1)); transform: translate(50%, -50%);
+      width: calc(30px * var(--s, 1)); height: calc(30px * var(--s, 1)); border-radius: 50%; display: grid; place-items: center; cursor: pointer; color: var(--nav-fg);
+      background: linear-gradient(180deg, var(--glass-lo), #ffffff05 60%, #ffffff14); backdrop-filter: blur(3px) saturate(1.8); -webkit-backdrop-filter: blur(3px) saturate(1.8);
+      box-shadow: inset 0 1px 1px var(--glass-hi), inset 0 -1px 2px #0000004d, inset 0 0 0 1px #ffffff2e, 0 6px 18px -8px #0008; }
+    .wardrobe svg { width: 56%; height: 56%; }
+    html:not(.nav-on) .wardrobe { visibility: hidden; }
     /* about (his Figma, Section 2): an ID card after the work. Graffiti side first; scrolling on flips it to
        the info side, or click it. White areas carry a holographic foil that follows the pointer; it tilts on hover. */
     #about { position: fixed; inset: 0; z-index: 4; display: grid; place-items: center; perspective: 1800px;
@@ -200,16 +198,17 @@
   <canvas class="draw draw-all" id="draw"></canvas>
   <div class="navbar"><a class="nl" href="#" data-go="home">_prctamol</a></div>
   <nav class="nav-menu" id="nav">
-    <div class="nav-bar"><div class="nav-fill"><i></i><i></i><i></i><i></i></div></div>
+    <div class="nav-bar"><canvas class="nav-wave" id="navWave" width="120" height="30"></canvas></div>
     <a href="#" data-go="works">works</a><a href="#" data-go="gallery">gallery</a>
-    <div class="badge-hot" id="badgeHot" title="light / dark"></div>
+    <button class="nav-theme" id="navTheme" title="light / dark" aria-label="light / dark"></button>
     <a href="#" data-go="about">about</a><a href="#" data-go="contact">contact</a>
   </nav>
+  <div class="wardrobe" id="wardrobe" title="choose your pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="3" width="15" height="16.5" rx="1.5"/><path d="M12 3v16.5M10 10.5v2M14 10.5v2M6.5 19.5V21M17.5 19.5V21"/></svg></div>
   <section id="about"><div class="id-card" id="idCard">
     <div class="id-face front"><div class="id-holo"></div><div class="id-glare"></div><img class="id-graf" src="../about/graffiti.png" alt=""></div>
     <div class="id-face back"><div class="id-holo"></div><div class="id-glare"></div><img class="id-photo" src="../about/photo.png" alt=""><img class="id-spark" src="../about/spark.png" alt=""></div>
   </div><div class="about-hint">scroll or click to flip</div></section>
   <iframe id="work" title="work" tabindex="-1"></iframe>
-  <script type="module" src="landing.js?v=202611281524"></script>
+  <script type="module" src="landing.js?v=202611281537"></script>
 </body>
 </html>
