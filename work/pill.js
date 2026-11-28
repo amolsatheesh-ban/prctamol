@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { DecalGeometry } from 'three/addons/geometries/DecalGeometry.js';
 import { P } from '../strip/panel.js';
+import { S, initScrollPanel, forwardScrollKey } from '../strip/scrollcfg.js';
 import { PROJECTS } from './projects.js';
 const EMBEDDED = window.parent !== window;   // inside the landing page: it does the scrolling
 
@@ -310,6 +311,7 @@ function show(i) {
 }
 // a tablet on the strip: go to that project the short way round
 addEventListener('prct:select', (e) => show(e.detail));
+if (EMBEDDED) forwardScrollKey(); else initScrollPanel();   // Alt+8: the scroll tuning panel
 // phone: a swipe is one wheel step (same rules: through the projects, then on to the page above / below)
 if (matchMedia('(max-width: 760px), (pointer: coarse)').matches) {
   let ty = null, acc = 0;
@@ -317,7 +319,7 @@ if (matchMedia('(max-width: 760px), (pointer: coarse)').matches) {
   addEventListener('touchmove', (e) => {
     if (ty === null) return;
     const y = e.touches[0].clientY; acc += ty - y; ty = y;
-    if (Math.abs(acc) > 40) { dispatchEvent(new WheelEvent('wheel', { deltaY: Math.sign(acc) * 400 })); acc = 0; ty = null; }
+    if (Math.abs(acc) > S.swipeNeed) { dispatchEvent(new WheelEvent('wheel', { deltaY: Math.sign(acc) * 400 })); acc = 0; ty = null; }
   }, { passive: true });
   addEventListener('touchend', () => { ty = null; }, { passive: true });
 }
@@ -347,14 +349,14 @@ addEventListener('wheel', (e) => {
   if (e.target instanceof Node && document.querySelector('.tune')?.contains(e.target)) return;
   const d = e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? 800 : 1), ad = Math.abs(d);
   const now = performance.now(), quiet = now - lastWheel; lastWheel = now;
-  const notch = ad >= 50 && quiet > 35;   // a mouse notch arrives on its own; trackpad events come every ~16 ms
-  const fresh = quiet > 110 || ad > lastAbs * 1.5 + 3 || (notch && now - lastStep > 180);
+  const notch = ad >= 50 && quiet > S.notchGap;   // a mouse notch arrives on its own; trackpad events come every ~16 ms
+  const fresh = quiet > S.gesturePause || ad > lastAbs * S.swipeJump + 3 || (notch && now - lastStep > Math.max(S.minStep, 180));
   lastAbs = ad;
   if (locked && !fresh) return;
   locked = false;
-  if (now - lastStep < 120) return;   // two steps never land in the same instant
+  if (now - lastStep < S.minStep) return;   // two steps never land in the same instant
   acc += d;
-  if (Math.abs(acc) < Math.min(P.scrollNeed, 60)) return;
+  if (Math.abs(acc) < S.flickNeed) return;
   const dir = Math.sign(acc); acc = 0;
   const to = W.current + dir;
   if (to < 0 && EMBEDDED) { lastStep = now; locked = true; window.parent.postMessage({ prct: 'wheel', dy: -window.innerHeight * 0.35 }, '*'); return; }   // above the first project: the page scrolls up to the hero
@@ -447,7 +449,7 @@ renderer.setAnimationLoop((now) => {
 
   // the wheel turns on the scroll spring
   // his call (28 Nov): no spring bounce; the row glides to the next pill and settles without overshooting
-  W.pos += (W.current - W.pos) * (1 - Math.exp(-dt * 6.5)); W.vel = 0;
+  W.pos += (W.current - W.pos) * (1 - Math.exp(-dt * S.glide)); W.vel = 0;
   wheelG.position.copy(anchor);
   wheelG.scale.setScalar(P.stackScale);   // the whole row, the selected pill centred on screen
   for (const p of pills) {

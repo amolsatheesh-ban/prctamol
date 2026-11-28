@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { P, initPanel } from '../strip/panel.js';
+import { S, initScrollPanel } from '../strip/scrollcfg.js';
 import { initDraw } from './pills.js';
 import { makeObject, IDS, setInk } from './objects.js';
 import { initStickers } from './stickers.js';
@@ -380,7 +381,7 @@ const atWork = () => Math.abs(scroll.y - WORK_AT()) < 2;
 function nudge(dy, fromWork = false) {
   if (!hero.on || hero.k < 0.95) return;
   loadWork();
-  let nt = scroll.target + dy * P.scrollSpeed;
+  let nt = scroll.target + dy * S.pageSpeed;
   const W0 = WORK_AT();   // the work is a stop both ways: its own wheel steps through the projects
   if (scroll.target < W0 - 1 && nt > W0) nt = W0;
   if (scroll.target > W0 + 1 && nt < W0) nt = W0;
@@ -474,7 +475,7 @@ function cream(img) {   // white border -> #FFFDF3
   });
 }
 function scrollStep(dt) {
-  scroll.y += (scroll.target - scroll.y) * (1 - Math.exp(-dt * P.scrollEase * 60));
+  scroll.y += (scroll.target - scroll.y) * (1 - Math.exp(-dt * S.pageEase * 60));
   if (Math.abs(scroll.target - scroll.y) < 0.3) scroll.y = scroll.target;
   const y = scroll.y;
   document.getElementById('stage').style.transform = `translate3d(0, ${-y}px, 0)`;
@@ -524,11 +525,11 @@ if (MOBILE) {
   addEventListener('touchstart', (e) => { ty = e.touches[0].clientY; tx = e.touches[0].clientX; moved = 0; vel = 0; lastT = performance.now(); cancelAnimationFrame(coast); }, { passive: true });
   addEventListener('touchmove', (e) => {
     if (ty === null) return;
-    const y = e.touches[0].clientY, now = performance.now(), dy = (ty - y) * 2.2; ty = y; moved += Math.abs(dy);
+    const y = e.touches[0].clientY, now = performance.now(), dy = (ty - y) * S.touchSpeed; ty = y; moved += Math.abs(dy);
     vel = 0.7 * vel + 0.3 * (dy / Math.max(8, now - lastT)) * 16; lastT = now;   // px per frame, smoothed
     push(dy, y);
   }, { passive: true });
-  const glide = () => { vel *= 0.94; if (Math.abs(vel) < 0.6) return; push(vel, ty ?? innerHeight / 2); coast = requestAnimationFrame(glide); };   // momentum after the finger lifts
+  const glide = () => { vel *= S.touchGlide; if (Math.abs(vel) < 0.6) return; push(vel, ty ?? innerHeight / 2); coast = requestAnimationFrame(glide); };   // momentum after the finger lifts
   addEventListener('touchend', () => {
     ty = null; if (moved >= 12) coast = requestAnimationFrame(glide);
     // a tap on the landing: iOS Safari never sends a click to the page for a tap on empty space, so start it here
@@ -937,6 +938,7 @@ renderer.setAnimationLoop((now) => {
 });
 
 // the TUNE panel is gone (his call, 28 Nov): the values in strip/panel.js DEFAULTS are final
+initScrollPanel();   // Alt+8: scroll tuning only (his call, 28 Nov)
 // the cursor pills: active on the hero (not while scrolled down to the work)
 const draw = initDraw({
   layer: document.getElementById('draw'), chosen: () => car.chosen, brush: () => (MOBILE ? 0 : P.brush),
