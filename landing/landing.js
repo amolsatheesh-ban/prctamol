@@ -362,11 +362,18 @@ const STK_H = () => P.stkH * vh();          // the sticker band's height
 let heroExtra = 0;                          // how far the illustration hangs below the first screen
 const STK_AT = () => vh() + heroExtra;      // the hero is a screen plus that
 const WORK_AT = () => STK_AT() + STK_H();   // hero, then the sticker band, then the work
-const atWork = () => scroll.y > WORK_AT() - 2;
+const ABOUT_AT = () => WORK_AT() + vh();   // the ID card arrives a screen after the work
+const FLIP_LEN = () => 0.9 * vh();          // and then this much more scroll turns it over
+const END = () => ABOUT_AT() + FLIP_LEN();
+const atWork = () => Math.abs(scroll.y - WORK_AT()) < 2;
 function nudge(dy) {
   if (!hero.on || hero.k < 0.95) return;
   loadWork();
-  scroll.target = Math.max(0, Math.min(WORK_AT(), scroll.target + dy * P.scrollSpeed));
+  let nt = scroll.target + dy * P.scrollSpeed;
+  const W0 = WORK_AT();   // the work is a stop both ways: its own wheel steps through the projects
+  if (scroll.target < W0 - 1 && nt > W0) nt = W0;
+  if (scroll.target > W0 + 1 && nt < W0) nt = W0;
+  scroll.target = Math.max(0, Math.min(END(), nt));
 }
 addEventListener('message', (e) => { if (e.data?.prct === 'wheel') nudge(e.data.dy); if (e.data?.prct === 'up') scroll.target = 0; });
 let carAcc = 0, carLast = 0;
@@ -394,6 +401,18 @@ addEventListener('keydown', (e) => {
   if (e.key === 'ArrowDown' || e.key === 'PageDown') nudge(vh());
   if (e.key === 'ArrowUp' || e.key === 'PageUp') nudge(-vh());
 });
+const aboutEl = document.getElementById('about'), idCard = document.getElementById('idCard');
+const tiltC = { x: 0, y: 0, tx: 0, ty: 0 };
+idCard.addEventListener('pointermove', (e) => {
+  const r = idCard.getBoundingClientRect(), mx = (e.clientX - r.left) / r.width, my = (e.clientY - r.top) / r.height;
+  tiltC.tx = (0.5 - my) * 12; tiltC.ty = (mx - 0.5) * 16;
+  idCard.style.setProperty('--mx', mx.toFixed(3)); idCard.style.setProperty('--my', my.toFixed(3));
+});
+idCard.addEventListener('pointerleave', () => { tiltC.tx = 0; tiltC.ty = 0; });
+idCard.addEventListener('click', () => {   // once the card is up, a click turns it over
+  if (scroll.y < ABOUT_AT() - 2) return;
+  scroll.target = scroll.y > ABOUT_AT() + FLIP_LEN() / 2 ? ABOUT_AT() : END();
+});
 function scrollStep(dt) {
   scroll.y += (scroll.target - scroll.y) * (1 - Math.exp(-dt * P.scrollEase * 60));
   if (Math.abs(scroll.target - scroll.y) < 0.3) scroll.y = scroll.target;
@@ -401,6 +420,14 @@ function scrollStep(dt) {
   document.getElementById('stage').style.transform = `translate3d(0, ${-y}px, 0)`;
   workFrame.style.transform = `translate3d(0, ${WORK_AT() - y}px, 0)`;
   stickerHost.style.transform = `translate3d(0, ${STK_AT() - y}px, 0)`;
+  // the ID card: slides up after the work, pins, then the extra scroll flips it
+  aboutEl.style.transform = `translate3d(0, ${Math.max(0, ABOUT_AT() - y)}px, 0)`;
+  const f = Math.min(1, Math.max(0, (y - ABOUT_AT()) / FLIP_LEN()));
+  idCard.style.setProperty('--flip', (f * f * (3 - 2 * f)).toFixed(4));
+  root.classList.toggle('atabout', y > ABOUT_AT() - vh() * 0.5);
+  const k = 1 - Math.exp(-dt * 8);   // hover tilt, eased
+  tiltC.x += (tiltC.tx - tiltC.x) * k; tiltC.y += (tiltC.ty - tiltC.y) * k;
+  idCard.style.setProperty('--rx', `${tiltC.x.toFixed(2)}deg`); idCard.style.setProperty('--ry', `${tiltC.y.toFixed(2)}deg`);
   const there = atWork();
   if (there !== root.classList.contains('atwork')) {
     root.classList.toggle('atwork', there);
@@ -459,7 +486,21 @@ IDS.forEach(curObj);
   all.forEach((o, i) => (o.visible = was[i]));
 }
 const wrapRel = (i) => { const n = IDS.length; let r = ((i - car.pos) % n + n) % n; if (r > n / 2) r -= n; return r; };
-function choose(id) { car.chosen = id; localStorage.setItem('prct.cursor', id); }
+// the nav capsule's fill: the work pill's jelly gradient, recoloured for each cursor object
+const NAV_PAL = {
+  prct: ['#ffb7c9', '#ffd29a', '#fff2a0', '#b0dcff', '#d2bdff'],   // the pill's own pastels
+  smiley: ['#fff27a', '#ffd23f', '#ffb300', '#ffe9a8', '#ffc94d'],
+  skull: ['#f3ead6', '#d9ccaf', '#bfae8c', '#efe6d2', '#a89a7c'],
+  cat: ['#ffd1e2', '#ffa8c8', '#ff7fae', '#ffe3ee', '#ffb8d2'],
+  coin: ['#ffe46b', '#ffcc1a', '#ffb000', '#c86a00', '#ffd84a'],
+  googly: ['#ffffff', '#d8d8d8', '#9a9a9a', '#f0f0f0', '#bdbdbd'],
+  button: ['#b8d0ff', '#6aa0ff', '#1f5fe0', '#4f86f0', '#8fb4ff'],
+  cherry: ['#ff9aa8', '#ff4060', '#a8001a', '#e0233f', '#ff6b81'],
+  eight: ['#b0b0cc', '#6a6a88', '#22222e', '#4a4a60', '#8a8aa8'],
+};
+function navColours(id) { (NAV_PAL[id] || NAV_PAL.prct).forEach((c, i) => root.style.setProperty('--c' + i, c)); }
+function choose(id) { car.chosen = id; localStorage.setItem('prct.cursor', id); navColours(id); }
+navColours(car.chosen);
 const carOn = () => hero.on && hero.k > 0.9 && (car.away ?? 0) < 0.5;
 function stepCar(d) { const n = IDS.length, i = IDS.indexOf(car.chosen); choose(IDS[(i + d + n) % n]); }
 addEventListener('keydown', (e) => {
@@ -550,14 +591,29 @@ const badges = {};   // the chosen object, small, in the top-centre slot: one in
 IDS.forEach((id) => { const o = makeObject(id); o.visible = false; curScene.add(o); badges[id] = o; });
 const badgeHot = document.getElementById('badgeHot');
 badgeHot.addEventListener('click', (e) => { e.stopPropagation(); toggleTheme(); });   // the pill is the light / dark switch
-// the nav: hover the pill and four options open out, two each side; the pill stays in the centre
+// the nav: hover the pill and the capsule opens out from it; it stays open while the pointer is on it
+const nav = document.getElementById('nav');
+let navClose = 0;
+badgeHot.addEventListener('pointerenter', () => { clearTimeout(navClose); nav.classList.add('open'); });
+nav.addEventListener('pointerenter', () => clearTimeout(navClose));
+nav.addEventListener('pointerleave', () => { navClose = setTimeout(() => nav.classList.remove('open'), 260); });
 document.querySelectorAll('.nav-menu [data-go], .navbar [data-go]').forEach((a) => a.addEventListener('click', (e) => {
   e.preventDefault(); e.stopPropagation();
   const go = a.dataset.go;
   if (go === 'home') scroll.target = 0;
   if (go === 'works') scroll.target = WORK_AT();
-  if (go === 'resume' || go === 'contact') a.classList.add('soon');   // not built yet
+  if (go === 'about') scroll.target = ABOUT_AT();
+  if (go === 'gallery' || go === 'contact') a.classList.add('soon');   // not built yet
 }));
+// scroll progress for the capsule fill: the hero and sticker band are the first half, the projects the second
+const work = { i: 0, n: 1 };
+addEventListener('message', (e) => { if (e.data?.prct === 'proj') { work.i = e.data.i; work.n = e.data.n; } });
+const navProgress = () => {   // hero + stickers, then the projects, then the card
+  const y = scroll.y, W0 = WORK_AT();
+  if (y < W0 - 2) return 0.4 * y / Math.max(1, W0);
+  if (y <= W0 + 2) return 0.4 + 0.4 * (work.n > 1 ? work.i / (work.n - 1) : 1);
+  return 0.8 + 0.2 * Math.min(1, (y - W0) / (END() - W0));
+};
 const bp = new THREE.Vector3();
 const clock = document.querySelector('.f3 .num');
 function heroStep(t) {
@@ -601,6 +657,9 @@ function heroStep(t) {
   const navOn = away > 0.9;
   badgeHot.style.pointerEvents = navOn ? 'auto' : 'none';
   root.classList.toggle('nav-on', navOn);
+  if (!navOn) nav.classList.remove('open');
+  nav.style.top = `${P.badgeY * sc}px`;   // centred on the pill, wherever the knob puts it
+  nav.style.setProperty('--p', navProgress().toFixed(4));
 }
 let pointer = null;
 addEventListener('pointermove', (e) => { pointer = e; });
@@ -692,7 +751,7 @@ renderer.setAnimationLoop((now) => {
   camera.position.x = (Math.random() - 0.5) * shake; camera.position.y = (Math.random() - 0.5) * shake;
   if (scroll.y < STK_AT()) renderer.render(scene, camera);   // the hero is off screen once you are past it
   stickerHost.style.height = `${STK_H()}px`;
-  const workIn = scroll.y > WORK_AT() - vh() - 4;   // the work frame's top is on screen
+  const workIn = scroll.y > WORK_AT() - vh() - 4 && scroll.y < ABOUT_AT() - 4;   // the work frame's top is on screen
   if (workIn !== car.workAwake) { car.workAwake = workIn; workFrame.contentWindow?.postMessage({ prct: 'awake', on: workIn }, '*'); }
   stickers.step(t, P, scroll.y > STK_AT() - vh() && scroll.y < WORK_AT());   // only while the band is on screen
   heroStep(t);

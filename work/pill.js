@@ -257,6 +257,7 @@ function show(i) {
   const project = mod(i, N);
   details(project, dir);
   dispatchEvent(new CustomEvent('prct:current', { detail: project }));
+  if (EMBEDDED) window.parent.postMessage({ prct: 'proj', i: project, n: N }, '*');   // the nav fill follows
   PROJECTS[project].images.forEach(tex);
   paint(cur, project);
 }
@@ -287,6 +288,7 @@ addEventListener('wheel', (e) => {
   const to = W.current + dir;
   if (to < 0 && EMBEDDED) { window.parent.postMessage({ prct: 'wheel', dy: -window.innerHeight * 0.35 }, '*'); return; }   // above the first project: the page scrolls up to the hero
   if (to < 0) { leave('../landing/index.html?hero'); return; }   // up from the first project: back to the hero
+  if (to >= N && EMBEDDED) { window.parent.postMessage({ prct: 'wheel', dy: window.innerHeight * 0.35 }, '*'); return; }   // past the last project: the page scrolls on to the about card
   if (to >= N) { leave(NEXT_SECTION); return; }                  // down from the last: on to the next section
   lastStep = now;
   show(to);
