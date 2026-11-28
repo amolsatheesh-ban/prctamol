@@ -813,7 +813,7 @@ function heroStep(t) {
     b.scale.setScalar(Math.max(0.0001, (size / 2) * cu));
     b.rotation.set(0.25 + 0.08 * Math.sin(t * 0.7), 0.35 * Math.sin(t * 0.5), 0);
   }
-  const navOn = away > 0.9;
+  const navOn = MOBILE ? hero.on && hero.k > 0.5 : away > 0.9;   // phone: the nav is always there once past the landing
   root.classList.toggle('nav-on', navOn);
   nav.style.top = `${P.badgeY * sc}px`; wardEl.style.top = `${P.badgeY * sc}px`;   // the nav and the wardrobe share one line
   navWaveStep(t);

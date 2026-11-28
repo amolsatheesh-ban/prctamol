@@ -6,7 +6,7 @@ export const PROJECTS = [
   { title: 'Guwahati Half Marathon', line: 'Visual identity, posters and digital content for the Guwahati Half Marathon.', year: '2024', kind: 'Brand identity design', role: 'Visual branding team', tags: ['Illustrations', 'Brand Design', 'Management'],
     // his words, from the Roles and Responsibilities slide of the GHM case on Behance
     about: "As part of the visual branding team for the Guwahati Half Marathon, we developed and oversaw the event's visual identity, ensuring it aligned with the theme. We were responsible for creating promotional materials, including posters and digital content, to effectively communicate the marathon's message.", url: 'https://www.behance.net/gallery/204702055/Guwahati-Half-Marathon-Branding' },
-  { title: 'TvinAI', line: 'Brand and visual design for TvinAI.', year: '', kind: '', role: '', url: 'https://www.behance.net/gallery/239366683/TvinAI' },
+  { title: 'TvinAI', line: 'UI/UX and visual design for TvinAI.', year: '', kind: '', role: '', url: 'https://www.behance.net/gallery/239366683/TvinAI' },
   { title: 'Samuhum', line: 'A warm, community-first identity for a mental wellness brand run by psychologists.', year: '', kind: 'Brand identity', role: '', url: 'https://www.behance.net/gallery/236418349/SAMUHUM-Brand-Identity' },
   { title: 'Funniche', line: "Visual identity for Funniche 2024, IIT Guwahati's gaming event, online and on the ground.", year: '2024', kind: '', role: '', url: 'https://www.behance.net/gallery/204749637/Funniche-2024' },
   { title: 'Spirit', line: 'Spiritfolio: a visual design collection from 2024.', year: '2024', kind: 'Visual design', role: '', url: 'https://www.behance.net/gallery/202789945/Spiritfolio-Visual-Design' },

@@ -33,13 +33,13 @@
 
     /* the details: plain text, top left on the margin (no card) */
     .card {
-      position: absolute; left: var(--margin, 100px); top: 25vh; z-index: 2; width: min(520px, 38vw);
+      position: absolute; left: var(--margin, 100px); top: 38vh; z-index: 2; width: min(520px, 38vw);
       display: flex; flex-direction: column; gap: 22px; color: var(--fg);
       font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, Inter, "Segoe UI", sans-serif;
     }
     .card .info { display: flex; flex-direction: column; gap: 14px; }
     .card .head { display: flex; flex-direction: column; gap: 12px; }
-    .card h2 { margin: 0; font-size: 26px; line-height: 1.25; font-weight: 500; }   /* the one-liner */
+    .card h2 { margin: 0; font-size: 26px; line-height: 1.25; font-weight: 500; font-family: Indivisible, "SF Pro Display", -apple-system, Inter, "Segoe UI", sans-serif; font-synthesis: none; }   /* the one-liner, medium */
     .card .about { margin: 0; font-size: 14px; line-height: 1.4; opacity: .8; }
     .card .sub span:empty { display: none; }
     .card .sub { display: flex; gap: 12px; font-size: 14px; line-height: 16.7px; opacity: .5; }
@@ -80,7 +80,7 @@
     .home { position: fixed; z-index: 4; left: var(--margin, 100px); top: 22px; color: var(--fg); text-decoration: none;
       font: 500 14px/1 Indivisible, "SF Pro Display", -apple-system, Inter, "Segoe UI", sans-serif; }
     .home:hover { color: var(--pillglow, #9ad8ff); }
-    .card { top: calc(9vh + 24px); }
+    /* (an old .card top rule here used to override the one above; removed 28 Nov) */
     body { transition: filter .6s ease; }
     .leave body { filter: blur(30px); }
     .pill-cursor-on, .pill-cursor-on * { cursor: none !important; }
@@ -89,12 +89,12 @@
     @media (max-width: 760px), (pointer: coarse) {
       #stripStage { display: none; }
       .card h2 { font-size: 20px; }
-      .card { left: 20px !important; top: 150px !important; width: calc(100vw - 40px) !important; }
+      .card { left: 20px !important; top: 210px !important; width: calc(100vw - 40px) !important; }
       body { touch-action: none; }
     }
   </style>
   <script type="importmap">
-    {"imports": {"three": "../lib/three.module.js", "three/addons/environments/RoomEnvironment.js": "../lib/RoomEnvironment.js", "three/addons/geometries/RoundedBoxGeometry.js": "../lib/RoundedBoxGeometry.js", "three/addons/geometries/DecalGeometry.js": "../lib/DecalGeometry.js", "../strip/panel.js": "../strip/panel.js?v=20261128174331", "./projects.js": "./projects.js?v=20261128174331"}}
+    {"imports": {"three": "../lib/three.module.js", "three/addons/environments/RoomEnvironment.js": "../lib/RoomEnvironment.js", "three/addons/geometries/RoundedBoxGeometry.js": "../lib/RoundedBoxGeometry.js", "three/addons/geometries/DecalGeometry.js": "../lib/DecalGeometry.js", "../strip/panel.js": "../strip/panel.js?v=20261128174931", "./projects.js": "./projects.js?v=20261128174931"}}
   </script>
 </head>
 <body>
@@ -133,7 +133,7 @@
       addEventListener('message', (e) => { if (e.data?.prct === 'awake') window.__prctAsleep = !e.data.on; });
     }
   </script>
-  <script type="module" src="../strip/strip.js?v=20261128174331"></script>
-  <script type="module" src="pill.js?v=20261128174331"></script>
+  <script type="module" src="../strip/strip.js?v=20261128174931"></script>
+  <script type="module" src="pill.js?v=20261128174931"></script>
 </body>
 </html>

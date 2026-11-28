@@ -338,7 +338,7 @@ let acc = 0, lastStep = 0;
 addEventListener('wheel', (e) => {
   if (e.target instanceof Node && document.querySelector('.tune')?.contains(e.target)) return;
   const now = performance.now();
-  const settling = now - lastStep < P.scrollGap * 1000 || Math.abs(W.pos - W.current) > 0.3;
+  const settling = now - lastStep < P.scrollGap * 1000 || Math.abs(W.pos - W.current) > 0.6;   // the next step can start while this one finishes
   if (settling) { acc = 0; return; }
   acc += e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? 800 : 1);
   if (Math.abs(acc) < P.scrollNeed) return;

@@ -15,7 +15,7 @@ export const DEFAULTS = {
   pW: 1.45, pH: 0.66, pD: 0.82, defocus: 0.45,
   pScale: 1.15, pRound: 0.42, viewYaw: 0.42, viewPitch: 0.3, pLift: 0,
   pFloat: 0.06, pFloatSpeed: 0.8, pSway: 0.05, pSwaySpeed: 0.5, pTiltLR: 0.25, pTiltUD: 0.15, pTiltEase: 0.06,
-  springK: 0.08, springDamp: 0.78, enterScale: 1, qTurn: 0, qVisible: 3, behindOpacity: 1, scrollNeed: 160, scrollGap: 0.55,
+  springK: 0.12, springDamp: 0.78, enterScale: 1, qTurn: 0, qVisible: 3, behindOpacity: 1, scrollNeed: 100, scrollGap: 0.25,
   // the strip's size on the work page
   stripScale: 1.1,
   // landing: the pill
@@ -136,6 +136,7 @@ const MIGRATIONS = {
   home3: ['arcY', 'artTop', 'artSide', 'artPad', 'badgeY', 'badgeSize', 'stkH'],
   hero2: ['carSize'],
   brush2: ['brush'],
+  scroll2: ['scrollGap', 'scrollNeed', 'springK'],   // his call (28 Nov): shorter pause between projects, quicker glide
   stickers2: ['stkSize', 'stkGap'],
   closer: ['carSpace', 'curSize'],
   objects3d: ['carSize', 'carSpace', 'curSize'],
