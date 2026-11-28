@@ -12,7 +12,7 @@ export const DEFAULTS = {
   expDark: 0.74, expLight: 0.82, env: 1.2, envRotX: -0.28, envRotY: 0.55, sweep: 0, glow: 0.34,
   // the pill (work page, left)
   jelly: 0.5, jellyFlow: 0.35, jellyScale: 1, frost: 4, rim: 1, slideSec: 3.2, sideImage: 0.85, milk: 0.3,
-  pW: 1.45, pH: 0.9425, pD: 1.6, defocus: 0.45,
+  pW: 1.45, pH: 0.9667, pD: 1.6, defocus: 0.45,
   pScale: 1.38, pRound: 0.6, viewYaw: 0.42, viewPitch: 0.3, pLift: 0,
   pFloat: 0.06, pFloatSpeed: 0.8, pSway: 0.05, pSwaySpeed: 0.5, pTiltLR: 0.25, pTiltUD: 0.15, pTiltEase: 0.06,
   springK: 0.12, springDamp: 0.78, enterScale: 0.72, qTurn: 0, qVisible: 3, behindOpacity: 1, scrollNeed: 100, scrollGap: 0.25,
@@ -139,6 +139,7 @@ const MIGRATIONS = {
   scroll2: ['scrollGap', 'scrollNeed', 'springK'],
   pill2: ['pScale'],
   scroll3: ['scrollSpeed'],   // page scroll 1.6x (his: choppy / slow)
+  ratio32: ['pH', 'rowSpacing', 'pRound'],   // his call: face 3 wide : 2 tall
   ratio213: ['pH', 'rowSpacing'],   // his call: face 2 : 1.3
   ratio21: ['pH', 'pRound', 'rowSpacing'],   // his call: face exactly 2:1 (width:height)
   fat4: ['pH', 'pRound', 'rowSpacing'],   // his call: even taller
