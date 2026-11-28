@@ -341,6 +341,7 @@ addEventListener('click', (e) => {
 // "scroll needed" before a pill changes (the sensitivity), and while the new pill is still
 // coming in the wheel is ignored, so a flick's momentum does not skip ahead. Stops at both ends.
 let acc = 0, lastStep = 0, lastWheel = 0, lastAbs = 0, locked = false;
+const IS_MAC = /Mac/.test(navigator.platform || navigator.userAgent);
 // One gesture = one project, with no dead time (his calls, 28 Nov):
 //  - a mouse-wheel notch is a gesture of its own, so every notch moves one project (at most one per 180 ms);
 //  - a trackpad flick fires a long decaying tail of events: that tail is ignored, but a new swipe (the deltas
@@ -349,7 +350,11 @@ addEventListener('wheel', (e) => {
   if (e.target instanceof Node && document.querySelector('.tune')?.contains(e.target)) return;
   const d = e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? 800 : 1), ad = Math.abs(d);
   const now = performance.now(), quiet = now - lastWheel; lastWheel = now;
-  const notch = ad >= 50 && quiet > S.notchGap;   // a mouse notch arrives on its own; trackpad events come every ~16 ms
+  // a mouse notch arrives on its own (trackpad events come every ~16 ms). Windows reports a notch as 100 px; Chrome on
+  // a Mac reports it as a few px, so there it is told apart from the trackpad by Chrome's legacy wheelDelta
+  // (a Mac trackpad gives wheelDeltaY = -3 x deltaY exactly; a mouse does not)
+  const macPad = e.wheelDeltaY !== undefined && e.wheelDeltaY !== 0 && Math.abs(e.wheelDeltaY) === Math.abs(e.deltaY) * 3;
+  const notch = quiet > S.notchGap && (ad >= 50 || (IS_MAC && ad > 0 && !macPad));
   const fresh = quiet > S.gesturePause || ad > lastAbs * S.swipeJump + 3 || (notch && now - lastStep > Math.max(S.minStep, 180));
   lastAbs = ad;
   if (locked && !fresh) return;
