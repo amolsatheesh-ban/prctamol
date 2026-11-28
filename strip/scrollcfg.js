@@ -4,7 +4,7 @@
 // reach other devices once copied into DEFAULTS below: the panel's "copy values" button gives the JSON.
 
 export const SCROLL_DEFAULTS = {   // his tuned values, 28 Nov (from the panel's copy button)
-  flickNeed: 400,     // works: how much scroll one flick needs before it moves a project (px)
+  flickNeed: 340,     // works: how much scroll one flick needs before it moves a project (px)
   gesturePause: 190, // works: a pause this long (ms) ends a gesture; the next scroll is a new one
   swipeJump: 4,     // works: a new swipe is detected when the scroll jumps up by this factor
   notchGap: 35,       // works: a mouse-wheel notch arrives at least this long (ms) after the last event
