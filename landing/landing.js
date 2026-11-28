@@ -556,7 +556,7 @@ function carouselStep(t, dt, e, sc) {
     o.scale.setScalar(Math.max(0.0001, (size * sc / 2) * u * grow * (isChosen ? 1 : 1 - away)));
     o.rotation.set(0.25 + 0.08 * Math.sin(t * 0.7 + o.userData.i), -rel * 0.45 + 0.35 * Math.sin(t * 0.5 + o.userData.i), 0.05 * Math.sin(t * 0.4));
     const b = a < 1 ? 1 - 0.12 * a : a < 2 ? 0.88 - 0.1 * (a - 1) : 0.78;   // set back = a touch darker, still readable
-    for (const { mat, base } of o.userData.mats) { const k = dark ? b : 0.55 + 0.45 * b; mat.color.copy(base).multiplyScalar(k); mat.envMapIntensity = k; if (mat.emissiveIntensity !== undefined && mat.userData.glow) mat.emissiveIntensity = mat.userData.glow * k; }
+    for (const { mat, base } of o.userData.mats) { const k = dark ? b : 0.55 + 0.45 * b; mat.color.copy(base).multiplyScalar(k); mat.envMapIntensity = (mat.userData.env ?? 1) * k; if (mat.emissiveIntensity !== undefined && mat.userData.glow) mat.emissiveIntensity = mat.userData.glow * k; }
   });
   // the cursor: the chosen object, following the pointer, in front of everything
   const on = hero.on && hero.k > 0.9;   // from the hero on, everywhere: hero, work, every element
@@ -626,7 +626,7 @@ const wardEl = document.getElementById('wardrobe');
 const ward = { open: false, k: 0, pos: IDS.indexOf(car.chosen), acc: 0, last: 0, close: 0, objs: {} };
 IDS.forEach((id) => {
   const o = makeObject(id); o.visible = false;
-  o.traverse((m) => { if (m.material) { m.material = m.material.clone(); m.material.transparent = true; } });
+  o.traverse((m) => { if (m.material) { const src = m.material; m.material = src.clone(); m.material.onBeforeCompile = src.onBeforeCompile; m.material.customProgramCacheKey = src.customProgramCacheKey; m.material.transparent = true; } });
   curScene.add(o); ward.objs[id] = o;
 });
 const wardZone = Object.assign(document.createElement('div'), { className: 'ward-zone' });   // catches the pointer over the ring (it can hang over the work frame)
@@ -638,7 +638,7 @@ const inWard = (x, y) => { const c = wardC(), dd = Math.hypot(x - c.x, y - c.y);
 addEventListener('pointermove', (e) => {
   const on = root.classList.contains('nav-on') && inWard(e.clientX, e.clientY);
   if (on) { clearTimeout(ward.close); ward.close = 0; ward.open = true; }
-  else if (ward.open && !ward.close) ward.close = setTimeout(() => { ward.open = false; ward.close = 0; }, 350);
+  else if (ward.open) { ward.open = false; ward.close = 0; }   // off the ring: straight back into the wardrobe
 });
 function wardWheel(e) {   // true when the wardrobe took the wheel
   if (!ward.open || !inWard(e.clientX, e.clientY)) return false;
@@ -655,7 +655,8 @@ function wardStep(t, dt) {
   const n = IDS.length, target = IDS.indexOf(car.chosen);
   let dd = ((target - ward.pos) % n + n) % n; if (dd > n / 2) dd -= n;
   ward.pos += dd * (1 - Math.exp(-dt * 10));
-  ward.k += ((ward.open && root.classList.contains('nav-on') ? 1 : 0) - ward.k) * (1 - Math.exp(-dt * 9));
+  const wOpen = ward.open && root.classList.contains('nav-on');
+  ward.k += ((wOpen ? 1 : 0) - ward.k) * (1 - Math.exp(-dt * (wOpen ? 9 : 22)));
   const c = wardC(), sc = frameS(), R = WARD_R() * (0.35 + 0.65 * ward.k);
   const zr = WARD_R() + 30 * sc;
   Object.assign(wardZone.style, { left: `${c.x - zr}px`, top: `${c.y - zr}px`, width: `${zr * 2}px`, height: `${zr * 2}px`, pointerEvents: ward.open ? 'auto' : 'none' });

@@ -76,7 +76,6 @@ function fit(group) {   // centre it and scale it into a unit sphere
   const wrap = new THREE.Group();
   // normalise inside: the outer group's scale belongs to whoever places it (the carousel, the cursor)
   group.scale.setScalar(1 / s.radius); group.position.copy(s.center).multiplyScalar(-1 / s.radius); wrap.add(group);
-  guerrilla(group, s.radius);
   const mats = [];
   wrap.traverse((o) => { if (o.material && !mats.some((m) => m.mat === o.material)) mats.push({ mat: o.material, base: o.material.color.clone() }); });
   wrap.userData = { ...group.userData, mats };
@@ -211,4 +210,76 @@ const BUILD = {
 // the outline follows the theme: a white die-cut sticker border on dark, black ink on light
 export function setInk(theme) { INK.color.set(theme === 'light' ? 0x0a0a0a : 0xf3f0e8); }
 export const IDS = ['prct', 'smiley', 'skull', 'cat', 'coin', 'googly', 'button', 'cherry', 'eight'];
-export const makeObject = (id) => BUILD[id]();
+
+// ---------------------------------------------------------------- art style (his ref, 28 Nov: the "affinity" sheet)
+// Soft, glowing, glossy materials instead of the flat toon look. Nine objects, nine looks from the sheet:
+// prct = jelly squish, smiley = sunset neon, skull = clay blank, cat = frosted membrane, coin = quicksand glow,
+// googly = cathode tube, button = aurora edge, cherry = toon shade, 8-ball = glossy black with a real shine.
+const GLOW = canvasTex(128, 128, (g, w) => {
+  const r = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2);
+  r.addColorStop(0, '#ffffffff'); r.addColorStop(0.35, '#ffffff88'); r.addColorStop(1, '#ffffff00');
+  g.fillStyle = r; g.fillRect(0, 0, w, w);
+});
+const SHINE = canvasTex(128, 64, (g, w, h) => {   // a soft window reflection
+  const r = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
+  r.addColorStop(0, '#ffffffff'); r.addColorStop(0.5, '#ffffffaa'); r.addColorStop(1, '#ffffff00');
+  g.fillStyle = r; g.beginPath(); g.ellipse(w / 2, h / 2, w / 2, h / 2, 0, 0, Math.PI * 2); g.fill();
+});
+function glow(wrap, color, size = 2.7, opacity = 0.55) {   // a soft halo behind the object
+  const m = new THREE.SpriteMaterial({ map: GLOW, color, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+  const sp = new THREE.Sprite(m); sp.scale.setScalar(size); sp.position.z = -0.6; sp.renderOrder = -2; sp.userData.halo = true;
+  wrap.add(sp);
+}
+function fx(mat, { rim = null, rimPow = 2.5, rimK = 1, scan = 0, spot = 0 } = {}) {   // rim light (fresnel) and CRT scanlines
+  const rc = rim ? new THREE.Color(rim) : null;
+  mat.onBeforeCompile = (sh) => {
+    sh.uniforms.rimC = { value: rc || new THREE.Color(0) };
+    sh.fragmentShader = 'uniform vec3 rimC;\n' + sh.fragmentShader.replace('#include <dithering_fragment>', [
+      '#include <dithering_fragment>',
+      rc ? `  float fr = pow(1.0 - abs(dot(normalize(vNormal), normalize(vViewPosition))), ${rimPow.toFixed(2)}); gl_FragColor.rgb += rimC * fr * ${rimK.toFixed(2)};` : '',
+      scan ? `  gl_FragColor.rgb *= ${(1 - scan).toFixed(2)} + ${scan.toFixed(2)} * step(0.5, fract(gl_FragCoord.y / 3.0));` : '',
+      // a studio light caught on the surface: a hard hotspot plus a soft window glare, up and to the left
+      spot ? `  { vec3 Vv = normalize(vViewPosition), Rr = reflect(-Vv, normalize(vNormal)); vec3 Ll = normalize(vec3(-0.55, 0.7, 0.55));
+        float sp = max(dot(Rr, Ll), 0.0); gl_FragColor.rgb += vec3(1.0) * (pow(sp, 90.0) * 1.6 + pow(sp, 10.0) * 0.22) * ${spot.toFixed(2)};
+        vec3 L2 = normalize(vec3(0.6, -0.45, 0.6)); gl_FragColor.rgb += vec3(0.75, 0.82, 1.0) * pow(max(dot(Rr, L2), 0.0), 40.0) * 0.5 * ${spot.toFixed(2)}; }` : '',
+    ].join('\n'));
+  };
+  mat.customProgramCacheKey = () => `fx${rim}${rimPow}${rimK}${scan}${spot}`;
+  mat.userData.fx = { rim, rimPow, rimK, scan, spot };
+  return mat;
+}
+const lum = (c) => 0.299 * c.r + 0.587 * c.g + 0.114 * c.b;
+const TOON2 = (() => { const t = new THREE.DataTexture(new Uint8Array([150, 150, 150, 255, 255, 255, 255, 255]), 2, 1); t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return t; })();
+const STYLE = {
+  prct: (o) => fx(phys({ map: o.map, color: o.color, emissive: 0xffffff, emissiveMap: o.map, emissiveIntensity: 0.22, transmission: 0.15, thickness: 0.8, roughness: 0.16, ior: 1.4,
+    iridescence: 0.6, iridescenceIOR: 1.5, clearcoat: 1, clearcoatRoughness: 0.1 }), { rim: 0xffd6f0, rimK: 0.6 }),
+  smiley: (o, dark) => dark ? phys({ color: 0x2a1200, roughness: 0.4 })
+    : fx(phys(o.map ? { map: o.map, emissive: 0xffffff, emissiveMap: o.map, emissiveIntensity: 0.4, roughness: 0.28, clearcoat: 1 } : { color: 0xffcf3a, emissive: 0xff9a00, emissiveIntensity: 0.55, roughness: 0.28, clearcoat: 1 }), { rim: 0xfff2a0, rimK: 0.9 }),
+  skull: (o, dark) => new THREE.MeshStandardMaterial({ color: dark ? 0x6d675d : 0xece9e2, roughness: 0.95, metalness: 0 }),
+  cat: (o, dark) => dark ? phys({ color: 0x3a1024, roughness: 0.3, clearcoat: 1 })
+    : fx(phys({ color: o.color, emissive: o.color, emissiveIntensity: 0.25, transmission: 0.35, thickness: 1.2, roughness: 0.55, clearcoat: 0.4 }), { rim: 0xffd0e4, rimK: 0.8, rimPow: 1.8 }),
+  coin: (o) => fx(phys({ color: o.color, map: o.map || null, metalness: 0.55, roughness: 0.32, emissive: o.color, emissiveIntensity: 0.2, clearcoat: 0.6 }), { rim: 0xffc23d, rimK: 1.3, rimPow: 2 }),
+  googly: (o, dark, m) => m.material.transparent ? o
+    : dark ? phys({ color: 0x0b2a00, roughness: 0.3 })
+    : fx(phys({ color: 0x9dff3a, emissive: 0x7dff20, emissiveIntensity: 0.65, roughness: 0.4 }), { rim: 0xe8ffb0, rimK: 0.7, scan: 0.38 }),
+  button: (o) => fx(phys({ color: 0x0c0e22, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.1 }), { rim: 0x8a7bff, rimK: 2.2, rimPow: 2.2 }),
+  cherry: (o) => new THREE.MeshToonMaterial({ color: o.color, gradientMap: TOON2, toneMapped: false }),
+  eight: (o, dark, m) => m.material.map ? fx(phys({ map: o.map, transparent: true, alphaTest: 0.5, roughness: 0.08, clearcoat: 1, clearcoatRoughness: 0 }), { spot: 1 })
+    : fx(phys({ color: 0x050507, roughness: 0.05, metalness: 0, clearcoat: 1, clearcoatRoughness: 0, envMapIntensity: 2.4, specularIntensity: 1 }), { rim: 0x9aa4c8, rimK: 0.45, rimPow: 3, spot: 1 }),
+};
+const HALO = { prct: [0xffb7e0, 0.45], smiley: [0xffa000, 0.75], cat: [0xff8fc0, 0.5], coin: [0xffb000, 0.7], googly: [0x7dff20, 0.55], button: [0x6a5cff, 0.6] };
+function styled(id, wrap) {
+  const make = STYLE[id];
+  wrap.traverse((m) => {
+    if (!m.isMesh || !m.material || m.material === INK) return;
+    const o = m.material, dark = !o.map && o.color && lum(o.color) < 0.09;
+    const n = make(o, dark, m);
+    if (n !== o) { n.userData = { ...o.userData, ...n.userData }; m.material = n; }
+  });
+  if (HALO[id]) glow(wrap, HALO[id][0], 2.7, HALO[id][1]);
+  const mats = [];
+  wrap.traverse((q) => { if (q.material && q.material.color && !mats.some((x) => x.mat === q.material)) { q.material.userData.env = q.material.envMapIntensity ?? 1; mats.push({ mat: q.material, base: q.material.color.clone() }); } });
+  wrap.userData.mats = mats;
+  return wrap;
+}
+export const makeObject = (id) => styled(id, BUILD[id]());
