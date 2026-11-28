@@ -173,10 +173,14 @@ async function placeSticker(p) {
   if (!st) return;
   if (p.decal) { p.mesh.remove(p.decal); p.decal.geometry.dispose(); p.decal.material.dispose(); }
   const r = seeded(p.project);
-  let h = HALF.y * 2 * (0.5 + r() * 0.15), w = h * st.aspect;
-  if (w > HALF.x * 1.1) { w = HALF.x * 1.1; h = w / st.aspect; }
-  const pos = new THREE.Vector3((r() * 2 - 1) * (HALF.x - w * 0.35), (r() * 2 - 1) * HALF.y * 0.55, HALF.z);
-  const rot = new THREE.Euler(0, 0, (r() * 2 - 1) * 0.45);
+  // keep it off the picture and off the tight curves (a planar projection stretches there): sized to the flat
+  // band of the face, pushed out to the left or right end, only a little of it running round the end
+  const rr = Math.min(P.pRound, HALF.y * 0.98), flatX = HALF.x - rr, flatY = Math.max(0.12, HALF.y - rr);
+  let h = HALF.y * (0.95 + r() * 0.15), w = h * st.aspect;
+  if (w > flatX * 0.95) { w = flatX * 0.95; h = w / st.aspect; }
+  r(); const side = 1, ang = (r() * 2 - 1) * 0.22;   // right end: the left end hides behind the pill in front
+  const pos = new THREE.Vector3(side * (flatX - w * 0.42), (r() * 2 - 1) * Math.max(0, HALF.y - h / 2 - 0.06), HALF.z);
+  const rot = new THREE.Euler(0, 0, ang);
   const shape = new THREE.Mesh(geo); shape.updateMatrixWorld();   // project onto the bare shape, so the decal lives in the pill's own space
   const g = new DecalGeometry(shape, pos, rot, new THREE.Vector3(w, h, HALF.z));
   const mat = new THREE.MeshBasicMaterial({ map: st.t, transparent: true, alphaTest: 0.35, depthWrite: false, toneMapped: false,
