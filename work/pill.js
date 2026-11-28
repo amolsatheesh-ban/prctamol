@@ -344,7 +344,7 @@ addEventListener('click', (e) => {
 // scroll: you can keep scrolling through every project and back. Scroll has to add up to
 // "scroll needed" before a pill changes (the sensitivity), and while the new pill is still
 // coming in the wheel is ignored, so a flick's momentum does not skip ahead. Stops at both ends.
-let acc = 0, lastStep = 0, lastWheel = 0, lastAbs = 0, locked = false;
+let acc = 0, lastStep = 0, lastWheel = 0, lastAbs = 0, locked = false, gSteps = 0, tail = false;   // gSteps: moves made by the current gesture (never more than 2)
 const IS_MAC = /Mac/.test(navigator.platform || navigator.userAgent);
 // One gesture = one project, with no dead time (his calls, 28 Nov):
 //  - a mouse-wheel notch is a gesture of its own, so every notch moves one project (at most one per 180 ms);
@@ -359,10 +359,17 @@ addEventListener('wheel', (e) => {
   // (a Mac trackpad gives wheelDeltaY = -3 x deltaY exactly; a mouse does not)
   const macPad = e.wheelDeltaY !== undefined && e.wheelDeltaY !== 0 && Math.abs(e.wheelDeltaY) === Math.abs(e.deltaY) * 3;
   const notch = quiet > S.notchGap && (ad >= 50 || (IS_MAC && ad > 0 && !macPad));
-  const fresh = quiet > S.gesturePause || ad > lastAbs * S.swipeJump + 3 || (notch && now - lastStep > Math.max(S.minStep, 180));
+  const newGesture = quiet > S.gesturePause || ad > lastAbs * S.swipeJump + 3 || (notch && now - lastStep > Math.max(S.minStep, 180));
+  // once the pill has finished gliding in, the next scroll is accepted straight away (no waiting for a Mac trackpad's
+  // long fading tail to end); the tail itself is not counted, only what comes after the glide (his call, 28 Nov)
+  const settled = Math.abs(W.pos - W.current) < 0.06 && now - lastStep > 200;
+  const rising = ad > lastAbs * 1.15 + 0.5;   // the scroll is speeding up again: a fresh push, not a fading tail
   lastAbs = ad;
-  if (locked && !fresh) return;
-  locked = false;
+  if (newGesture) { gSteps = 0; tail = false; }
+  if (locked && !newGesture && !settled) return;
+  if (locked) { locked = false; if (!newGesture) { acc = 0; tail = true; } }
+  if (tail) { if (rising) { tail = false; gSteps = 0; } else return; }   // a fading tail never moves a pill on its own; a fresh push is a new gesture
+  if (gSteps >= 2) return;   // one gesture never moves more than two projects
   if (now - lastStep < S.minStep) return;   // two steps never land in the same instant
   acc += d;
   if (notch) acc = Math.sign(d) * Math.max(Math.abs(acc), S.flickNeed);   // a mouse-wheel notch is always one whole project
@@ -373,7 +380,7 @@ addEventListener('wheel', (e) => {
   if (to < 0) { leave('../landing/index.html?hero'); return; }   // up from the first project: back to the hero
   if (to >= N && EMBEDDED) { lastStep = now; locked = true; window.parent.postMessage({ prct: 'wheel', dy: window.innerHeight * 0.35 }, '*'); return; }   // past the last project: the page scrolls on to the about card
   if (to >= N) { leave(NEXT_SECTION); return; }                  // down from the last: on to the next section
-  lastStep = now; locked = true;
+  lastStep = now; locked = true; gSteps++;
   show(to);
 }, { passive: true });
 addEventListener('keydown', (e) => {
