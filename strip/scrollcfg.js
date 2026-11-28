@@ -3,10 +3,10 @@
 // Values are saved in this browser under 'prct.scroll' and shared live with the work frame. They only
 // reach other devices once copied into DEFAULTS below: the panel's "copy values" button gives the JSON.
 
-export const SCROLL_DEFAULTS = {
-  flickNeed: 120,     // works: how much scroll one flick needs before it moves a project (px)
-  gesturePause: 180, // works: a pause this long (ms) ends a gesture; the next scroll is a new one
-  swipeJump: 2.0,     // works: a new swipe is detected when the scroll jumps up by this factor
+export const SCROLL_DEFAULTS = {   // his tuned values, 28 Nov (from the panel's copy button)
+  flickNeed: 400,     // works: how much scroll one flick needs before it moves a project (px)
+  gesturePause: 190, // works: a pause this long (ms) ends a gesture; the next scroll is a new one
+  swipeJump: 4,     // works: a new swipe is detected when the scroll jumps up by this factor
   notchGap: 35,       // works: a mouse-wheel notch arrives at least this long (ms) after the last event
   minStep: 120,       // works: never two project moves closer than this (ms)
   glide: 6.5,         // works: how fast the row glides to the next pill (higher = quicker)
@@ -23,8 +23,8 @@ addEventListener('storage', (e) => { if (e.key === KEY) Object.assign(S, SCROLL_
 
 const ROWS = [   // [key, what it feels like, min, max, step, left end, right end]
   ['WORKS: moving between projects'],
-  ['flickNeed', 'Flick resistance', 20, 400, 5, 'easier', 'harder'],
-  ['swipeJump', 'Overshoot guard', 1.1, 4, 0.1, 'loose', 'strict'],
+  ['flickNeed', 'Flick resistance', 20, 900, 10, 'easier', 'harder'],
+  ['swipeJump', 'Overshoot guard', 1.1, 8, 0.1, 'loose', 'strict'],
   ['gesturePause', 'One swipe lasts', 60, 600, 10, 'short', 'long'],
   ['glide', 'Glide to the next pill', 1, 20, 0.5, 'slow', 'fast'],
   ['minStep', 'Rest between moves', 0, 800, 10, 'none', 'long'],
