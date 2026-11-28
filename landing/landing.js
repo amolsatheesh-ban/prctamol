@@ -710,6 +710,16 @@ document.body.append(wardZone);
 const wardC = () => { const r = wardEl.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, r: r.width / 2 }; };
 const WARD_R = () => 64 * frameS();
 const inWard = (x, y) => { const c = wardC(), dd = Math.hypot(x - c.x, y - c.y); return dd < c.r + 4 || (ward.open && dd < WARD_R() + 30 * frameS()); };
+function wardCheck(x, y) {
+  const on = root.classList.contains('nav-on') && inWard(x, y);
+  if (on) { clearTimeout(ward.close); ward.close = 0; ward.open = true; }
+  else if (ward.open) { ward.open = false; ward.close = 0; }
+}
+// over the work section the pointer is inside the work frame, so the page itself hears nothing: take the frame's own
+// pointer reports too, and close as soon as the pointer leaves the ring (his bug: the ring stayed stuck on the projects)
+addEventListener('message', (e) => { if (e.data?.prct === 'ptr' && !e.data.up && e.data.x !== undefined) wardCheck(e.data.x, e.data.y + (WORK_AT() - scroll.y)); });
+wardZone.addEventListener('pointerleave', (e) => wardCheck(e.clientX, e.clientY));
+wardEl.addEventListener('pointerleave', (e) => wardCheck(e.clientX, e.clientY));
 addEventListener('pointermove', (e) => {
   const on = root.classList.contains('nav-on') && inWard(e.clientX, e.clientY);
   if (on) { clearTimeout(ward.close); ward.close = 0; ward.open = true; }
