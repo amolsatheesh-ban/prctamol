@@ -338,11 +338,14 @@ addEventListener('click', (e) => {
 // scroll: you can keep scrolling through every project and back. Scroll has to add up to
 // "scroll needed" before a pill changes (the sensitivity), and while the new pill is still
 // coming in the wheel is ignored, so a flick's momentum does not skip ahead. Stops at both ends.
-let acc = 0, lastStep = 0;
+let acc = 0, lastStep = 0, lastWheel = 0, locked = false;   // locked: one scroll gesture = one project (his call)
 addEventListener('wheel', (e) => {
   if (e.target instanceof Node && document.querySelector('.tune')?.contains(e.target)) return;
-  const now = performance.now();
-  const settling = now - lastStep < P.scrollGap * 1000 || Math.abs(W.pos - W.current) > 0.6;   // the next step can start while this one finishes
+  const now = performance.now(), quiet = now - lastWheel; lastWheel = now;
+  // a trackpad flick keeps firing wheel events for a second: after a step, wait until the gesture has stopped
+  // (a short pause in the events) before another step can happen, so one scroll moves exactly one project
+  if (locked) { if (quiet > 160) locked = false; else return; }
+  const settling = now - lastStep < P.scrollGap * 1000 || Math.abs(W.pos - W.current) > 0.6;
   if (settling) { acc = 0; return; }
   acc += e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? 800 : 1);
   if (Math.abs(acc) < P.scrollNeed) return;
@@ -352,7 +355,7 @@ addEventListener('wheel', (e) => {
   if (to < 0) { leave('../landing/index.html?hero'); return; }   // up from the first project: back to the hero
   if (to >= N && EMBEDDED) { window.parent.postMessage({ prct: 'wheel', dy: window.innerHeight * 0.35 }, '*'); return; }   // past the last project: the page scrolls on to the about card
   if (to >= N) { leave(NEXT_SECTION); return; }                  // down from the last: on to the next section
-  lastStep = now;
+  lastStep = now; locked = true;
   show(to);
 }, { passive: true });
 addEventListener('keydown', (e) => {
