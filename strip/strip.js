@@ -382,7 +382,7 @@ document.getElementById('theme').onclick = () => {
 };
 addEventListener('message', (e) => { if (e.data?.prct === 'theme') root.dataset.theme = e.data.t; });
 // ---------------------------------------------------------------- tune panel
-initPanel(() => {
+(() => {
   foilMat.iridescence = P.holo; foilMat.iridescenceIOR = P.holoIOR;
   foilMat.iridescenceThicknessRange = [P.holoMin, Math.max(P.holoMin + 10, P.holoMax)];
   foilMat.roughness = P.foilRough; foilMat.envMapIntensity = P.foilReflect;
@@ -390,5 +390,5 @@ initPanel(() => {
   scene.environmentIntensity = P.env; scene.environmentRotation.set(P.envRotX, P.envRotY, 0);
   lights.forEach((l) => (l.intensity = P.sweep));
   root.style.setProperty('--glow', P.glow);
-});
+})();   // run once with the final values; the TUNE panel is gone
 window.__strip = { strip, tilt, renderer, mapsMs, P, flip };   // for screenshots

@@ -425,15 +425,16 @@ idCard.addEventListener('click', () => {   // once the card is up, a click turns
 // ---------------------------------------------------------------- contact stickers round the card
 // Each is a die-cut sticker from his Figma (about/stickers/<id>.png). Their white border is recoloured to #FFFDF3
 // on load (his call), so any export works. Spots and angles are shuffled on every visit. A missing file just hides.
-const RESUME_URL = null;   // TODO: his resume Drive link (not given yet); until then the sticker says "soon"
+const RESUME_URL = 'https://drive.google.com/file/d/19K8YP7T6TRa7db-KtDvhmKXk8_3Cipp2/view?usp=sharing';
 const CONTACT = [
   { id: 'mail', href: 'mailto:amol.satheesh@gmail.com' },
   { id: 'behance', href: 'https://www.behance.net/amolsatheeshps' },
   { id: 'phone', pop: true },
   { id: 'resume', href: RESUME_URL },
 ];
-const SPOTS = [[-17, 10], [-19, 64], [-4, 122], [46, 128], [96, 124], [117, 68], [116, 12], [74, -24], [24, -24]];   // % of the card, well clear of its edge (his: not too close)
-if (MOBILE) SPOTS.splice(0, SPOTS.length, [12, -34], [50, -40], [88, -34], [14, 134], [52, 140], [88, 132]);   // phone: above and below the card, inside the screen
+// a set composition (his: better spaced, balanced): one per corner zone, clear of the card, mirrored weight; in CONTACT order
+const SPOTS = MOBILE ? [[16, -36], [80, -38], [24, 138], [84, 136]]          // phone: two above, two below
+                    : [[-19, 14], [119, 30], [-15, 92], [117, 96]];        // desktop: mail top-left, behance right-high, phone low-left, resume low-right
 const phonePop = document.getElementById('phonePop');
 phonePop.addEventListener('click', () => phonePop.classList.remove('on'));
 addEventListener('keydown', (e) => { if (e.key === 'Escape') phonePop.classList.remove('on'); });
@@ -448,13 +449,13 @@ function cream(img) {   // white border -> #FFFDF3
 }
 {
   const wrap = document.getElementById('cardWrap');
-  const spots = SPOTS.slice().sort(() => Math.random() - 0.5);
+  const spots = SPOTS.map(([x, y]) => [x + (Math.random() * 2 - 1) * 2, y + (Math.random() * 2 - 1) * 2]);   // a touch of jitter, the layout holds
   CONTACT.forEach((c, i) => {
     const el = Object.assign(document.createElement(c.href ? 'a' : 'button'), { className: 'c-stk', title: c.id });
     if (c.href) { el.href = c.href; if (c.href.startsWith('http')) { el.target = '_blank'; el.rel = 'noopener'; } }
     else Object.assign(el.style, { border: 0, padding: 0, background: 'none' });
     const [x, y] = spots[i];
-    el.style.left = `${x}%`; el.style.top = `${y}%`; el.style.setProperty('--r', `${(Math.random() * 2 - 1) * 16}deg`);
+    el.style.left = `${x}%`; el.style.top = `${y}%`; el.style.setProperty('--r', `${(i % 2 ? 1 : -1) * (6 + Math.random() * 8)}deg`);   // alternate lean, so the set feels stuck on by hand
     el.innerHTML = '<span class="soon">soon</span>';
     const img = new Image();
     img.onload = () => { const out = new Image(); out.src = cream(img); out.alt = c.id; el.style.width = `${(17 * Math.sqrt(img.naturalWidth / img.naturalHeight)).toFixed(2)}%`; el.prepend(out); wrap.append(el); };   // same area each, whatever the shape
@@ -906,7 +907,7 @@ renderer.setAnimationLoop((now) => {
   curRenderer.render(curScene, curCam);
 });
 
-initPanel(() => {}, { only: (g) => g.startsWith('LANDING') });
+// the TUNE panel is gone (his call, 28 Nov): the values in strip/panel.js DEFAULTS are final
 // the cursor pills: active on the hero (not while scrolled down to the work)
 const draw = initDraw({
   layer: document.getElementById('draw'), chosen: () => car.chosen, brush: () => (MOBILE ? 0 : P.brush),

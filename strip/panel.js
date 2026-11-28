@@ -128,7 +128,7 @@ const GROUPS = [
 ];
 
 const KEY = 'prct.tune';
-export const P = { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY) || '{}') };
+export const P = { ...DEFAULTS };   // final values: no per-browser overrides any more (his call, 28 Nov)
 // one-time resets when the defaults for a feature are redesigned (otherwise old saved values hide them)
 const MIGRATIONS = {
   contrast1: ['artTop', 'stripScale', 'pScale'],

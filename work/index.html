@@ -33,7 +33,7 @@
 
     /* the details: plain text, top left on the margin (no card) */
     .card {
-      position: absolute; left: var(--margin, 100px); top: 9vh; z-index: 2; width: min(520px, 38vw);
+      position: absolute; left: var(--margin, 100px); top: 17vh; z-index: 2; width: min(520px, 38vw);
       display: flex; flex-direction: column; gap: 22px; color: var(--fg);
       font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, Inter, "Segoe UI", sans-serif;
     }
@@ -88,7 +88,7 @@
     /* phone: the pills take the whole screen; the blister strip goes (swipe changes project) */
     @media (max-width: 760px), (pointer: coarse) {
       #stripStage { display: none; }
-      .card { left: 20px !important; top: 72px !important; width: calc(100vw - 40px) !important; }
+      .card { left: 20px !important; top: 120px !important; width: calc(100vw - 40px) !important; }
       body { touch-action: none; }
     }
   </style>
@@ -133,6 +133,6 @@
     }
   </script>
   <script type="module" src="../strip/strip.js"></script>
-  <script type="module" src="pill.js?v=202611281713"></script>
+  <script type="module" src="pill.js?v=202611281717"></script>
 </body>
 </html>

@@ -76,6 +76,7 @@ function fit(group) {   // centre it and scale it into a unit sphere
   const wrap = new THREE.Group();
   // normalise inside: the outer group's scale belongs to whoever places it (the carousel, the cursor)
   group.scale.setScalar(1 / s.radius); group.position.copy(s.center).multiplyScalar(-1 / s.radius); wrap.add(group);
+  guerrilla(group, s.radius);   // his call (28 Nov): back to the guerrilla look; the affinity styles below are kept but unused
   const mats = [];
   wrap.traverse((o) => { if (o.material && !mats.some((m) => m.mat === o.material)) mats.push({ mat: o.material, base: o.material.color.clone() }); });
   wrap.userData = { ...group.userData, mats };
@@ -215,6 +216,7 @@ function applyHalo(m) {   // additive glow vanishes on a pale page: in light mod
 }
 export function setInk(theme) {
   THEME = theme; INK.color.set(theme === 'light' ? 0x0a0a0a : 0xf3f0e8);
+  INK.visible = theme === 'light';   // no outline on dark (his call); a black ink line on the pale page so they read
   EDGE.value = theme === 'light' ? 0.7 : 0;
   LIT.forEach((m) => { m.emissiveIntensity = m.userData.baseEm * (theme === 'light' ? 0.35 : 1); });
   HALOS.forEach(applyHalo);
@@ -297,4 +299,4 @@ function styled(id, wrap) {
   wrap.userData.mats = mats;
   return wrap;
 }
-export const makeObject = (id) => styled(id, BUILD[id]());
+export const makeObject = (id) => BUILD[id]();
