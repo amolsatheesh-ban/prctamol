@@ -9,6 +9,7 @@
     html { --bg: #000; --fg: #fff; }
     html[data-theme="light"] { --bg: #f4f3ef; --fg: #111; }
     html[data-theme="light"] .ask { color: #333; }
+    html[data-theme="light"] .wm { mix-blend-mode: normal; color: #111; }   /* difference blending made it vanish on the pale page */
     canvas { position: fixed; inset: 0; display: block; cursor: pointer; z-index: 2; }
     /* the wordmark: two clipped boxes whose inner edges are the pill's edges. The letters wait
        under the pill and slide out on reveal; the canvas (with the pill) sits on top of them. */
@@ -212,6 +213,6 @@
     <div class="id-face back"><div class="id-holo"></div><div class="id-glare"></div><img class="id-photo" src="../about/photo.png" alt=""><img class="id-spark" src="../about/spark.png" alt=""></div>
   </div><div class="about-hint">scroll or click to flip</div></section>
   <iframe id="work" title="work" tabindex="-1"></iframe>
-  <script type="module" src="landing.js?v=202611281605"></script>
+  <script type="module" src="landing.js?v=202611281624"></script>
 </body>
 </html>

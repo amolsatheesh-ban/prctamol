@@ -208,7 +208,17 @@ const BUILD = {
 };
 
 // the outline follows the theme: a white die-cut sticker border on dark, black ink on light
-export function setInk(theme) { INK.color.set(theme === 'light' ? 0x0a0a0a : 0xf3f0e8); }
+let THEME = 'dark';
+function applyHalo(m) {   // additive glow vanishes on a pale page: in light mode it becomes a soft coloured shadow
+  const light = THEME === 'light';
+  m.blending = light ? THREE.NormalBlending : THREE.AdditiveBlending; m.opacity = m.userData.baseOp * (light ? 0.55 : 1); m.needsUpdate = true;
+}
+export function setInk(theme) {
+  THEME = theme; INK.color.set(theme === 'light' ? 0x0a0a0a : 0xf3f0e8);
+  EDGE.value = theme === 'light' ? 0.7 : 0;
+  LIT.forEach((m) => { m.emissiveIntensity = m.userData.baseEm * (theme === 'light' ? 0.35 : 1); });
+  HALOS.forEach(applyHalo);
+}
 export const IDS = ['prct', 'smiley', 'skull', 'cat', 'coin', 'googly', 'button', 'cherry', 'eight'];
 
 // ---------------------------------------------------------------- art style (his ref, 28 Nov: the "affinity" sheet)
@@ -228,14 +238,18 @@ const SHINE = canvasTex(128, 64, (g, w, h) => {   // a soft window reflection
 function glow(wrap, color, size = 2.7, opacity = 0.55) {   // a soft halo behind the object
   const m = new THREE.SpriteMaterial({ map: GLOW, color, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
   const sp = new THREE.Sprite(m); sp.scale.setScalar(size); sp.position.z = -0.6; sp.renderOrder = -2; sp.userData.halo = true;
+  m.userData.baseOp = opacity; HALOS.push(m); applyHalo(m);
   wrap.add(sp);
 }
+const EDGE = { value: 0 };   // light mode: a dark fresnel edge so the objects hold their shape on the pale page
+const HALOS = [], LIT = [];   // LIT: materials whose inner glow is turned down on the pale page
 function fx(mat, { rim = null, rimPow = 2.5, rimK = 1, scan = 0, spot = 0 } = {}) {   // rim light (fresnel) and CRT scanlines
   const rc = rim ? new THREE.Color(rim) : null;
   mat.onBeforeCompile = (sh) => {
-    sh.uniforms.rimC = { value: rc || new THREE.Color(0) };
-    sh.fragmentShader = 'uniform vec3 rimC;\n' + sh.fragmentShader.replace('#include <dithering_fragment>', [
+    sh.uniforms.rimC = { value: rc || new THREE.Color(0) }; sh.uniforms.uEdge = EDGE;
+    sh.fragmentShader = 'uniform vec3 rimC; uniform float uEdge;\n' + sh.fragmentShader.replace('#include <dithering_fragment>', [
       '#include <dithering_fragment>',
+      '  { float fe = pow(1.0 - abs(dot(normalize(vNormal), normalize(vViewPosition))), 1.4); gl_FragColor.rgb *= 1.0 - uEdge * fe; }',
       rc ? `  float fr = pow(1.0 - abs(dot(normalize(vNormal), normalize(vViewPosition))), ${rimPow.toFixed(2)}); gl_FragColor.rgb += rimC * fr * ${rimK.toFixed(2)};` : '',
       scan ? `  gl_FragColor.rgb *= ${(1 - scan).toFixed(2)} + ${scan.toFixed(2)} * step(0.5, fract(gl_FragCoord.y / 3.0));` : '',
       // a studio light caught on the surface: a hard hotspot plus a soft window glare, up and to the left
@@ -274,7 +288,8 @@ function styled(id, wrap) {
     if (!m.isMesh || !m.material || m.material === INK) return;
     const o = m.material, dark = !o.map && o.color && lum(o.color) < 0.09;
     const n = make(o, dark, m);
-    if (n !== o) { n.userData = { ...o.userData, ...n.userData }; m.material = n; }
+    if (n !== o) { if (!n.userData.fx && !(n.transparent && !n.map)) fx(n); n.userData = { ...o.userData, ...n.userData, glow: undefined }; m.material = n;
+      if (n.emissiveIntensity) { n.userData.baseEm = n.emissiveIntensity; LIT.push(n); if (THEME === 'light') n.emissiveIntensity *= 0.35; } }
   });
   if (HALO[id]) glow(wrap, HALO[id][0], 2.7, HALO[id][1]);
   const mats = [];
