@@ -328,7 +328,11 @@ addEventListener('click', (e) => {
   ndc.set((e.clientX - b.left) / b.width * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1);
   ray.setFromCamera(ndc, camera);
   const hit = ray.intersectObjects(pills.filter((p) => p.holder.visible).map((p) => p.mesh))[0];
-  if (hit) { const q = work.find((x) => x.mesh === hit.object); if (q && q !== cur) show(q.slot); }   // empty pills do nothing
+  if (!hit) return;
+  const q = work.find((x) => x.mesh === hit.object || x.mesh === hit.object.parent);   // the sticker on a pill counts as the pill
+  if (!q) return;   // empty pills do nothing
+  if (q === cur) window.open(PROJECTS[q.project].url, '_blank', 'noopener');   // his call: the pill in front opens the project on Behance
+  else show(q.slot);
 });
 
 // scroll: you can keep scrolling through every project and back. Scroll has to add up to
