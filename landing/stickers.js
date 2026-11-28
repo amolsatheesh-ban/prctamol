@@ -166,7 +166,18 @@ export function initStickers({ host, base = '../experience-stickers/', files = F
     ndc.set((ptr.x - b.left) / b.width * 2 - 1, -((ptr.y - b.top) / b.height) * 2 + 1);
     ray.setFromCamera(ndc, cam);
     const hit = ray.intersectObjects(items.map((q) => q.grp), true)[0];
+    // phone: one row of six is far too small, so they sit in a 2-column grid, each as big as its cell allows
+    const grid = !layout && host.clientWidth < 760, cols = 2, rows = Math.ceil(sorted.length / cols);
+    const cellW = (host.clientWidth - 32 - P.stkGap * 0.4 * (cols - 1)) / cols, cellH = (host.clientHeight * 0.86) / rows;
     for (const it of sorted) {
+      if (grid) {
+        const k = sorted.indexOf(it), c = k % cols, r = Math.floor(k / cols);
+        const h = Math.min(cellH * 0.78, (cellW * 0.86) / it.aspect) * u;
+        const cx = (16 + cellW * (c + 0.5) + P.stkGap * 0.4 * c - host.clientWidth / 2) * u, cy = (host.clientHeight * 0.43 - cellH * (r + 0.5)) * u;
+        it.grp.position.set(cx, cy, it.i * 0.02); it.grp.scale.setScalar(h / 2);
+        it.grp.rotation.set(0, 0, it.rot * P.stkAngle * tilt);
+        continue;
+      }
       const w = it.aspect * hgt;
       if (layout?.xs) it.grp.position.set(layout.xs[it.i] * u, (layout.ys?.[it.i] ?? 0) * u, it.i * 0.02);   // placed by the caller (px from the centre)
       else { it.grp.position.set(x + w / 2, it.dy * hgt, it.i * 0.02); x += w + gap; }

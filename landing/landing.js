@@ -363,7 +363,7 @@ const scroll = { y: 0, target: 0 };
 const stickerHost = document.getElementById('stickers');
 const stickers = initStickers({ host: stickerHost.querySelector('.stk-gl') });
 const vh = () => innerHeight;
-const STK_H = () => P.stkH * vh();          // the sticker band's height
+const STK_H = () => (MOBILE ? 0.62 : P.stkH) * vh();   // the sticker band's height (taller on a phone: the stickers stack in a grid)
 let heroExtra = 0;                          // how far the illustration hangs below the first screen
 const STK_AT = () => vh() + heroExtra;      // the hero is a screen plus that
 const WORK_AT = () => STK_AT() + STK_H();   // hero, then the sticker band, then the work
