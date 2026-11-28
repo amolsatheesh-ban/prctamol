@@ -4,6 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>prctamol</title>
+  <link rel="icon" type="image/png" href="../assets/favicon.png">
   <style>
     html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); transition: background .5s; }
     html { --bg: #000; --fg: #fff; }
@@ -196,12 +197,25 @@
     .phone-pop.on .pp { transform: none; }
     .phone-pop .pp a { display: block; margin-top: 10px; color: var(--fg); text-decoration: none; font-size: clamp(28px, 5vw, 56px); font-weight: 600; letter-spacing: .02em; }
     .phone-pop .pp small { display: block; margin-top: 14px; opacity: .5; }
+    /* the landing (his, 28 Nov): no pill, no explosion. His spark sticker is the o in _prctamol, "Sick?" under it;
+       scrolling (or a click) just slides it away to the home, like any page. */
+    .intro { position: fixed; inset: 0; z-index: 2147482000; background: var(--bg); display: grid; place-content: center; justify-items: center; gap: calc(14px * var(--s, 1));
+      background-image: radial-gradient(color-mix(in srgb, var(--fg) 14%, transparent) 1px, transparent 1.4px); background-size: 22px 22px;
+      transform: translate3d(0, calc(var(--iy, 0) * -100vh), 0); cursor: pointer; }
+    .intro.gone { visibility: hidden; }
+    .intro-on .navbar { opacity: 0; }   /* the landing already says _prctamol */
+    .intro-mark { display: flex; align-items: center; color: var(--fg); font: 500 calc(64px * var(--s, 1))/1 Indivisible, "SF Pro Display", -apple-system, Inter, sans-serif; letter-spacing: -.01em; }
+    .intro-mark img { height: 1.7em; margin: 0 .04em; transform: rotate(-6deg); filter: drop-shadow(0 6px 10px #0006); animation: introBob 3.2s ease-in-out infinite alternate; }
+    @keyframes introBob { to { transform: rotate(5deg) translateY(-6%); } }
+    .intro-ask { margin: 0; color: var(--fg); opacity: .8; font: 300 calc(20px * var(--s, 1)) Indivisible, "SF Pro Display", -apple-system, Inter, sans-serif; }
+    .intro-hint { position: absolute; left: 50%; bottom: calc(32px * var(--s, 1)); transform: translateX(-50%); margin: 0; color: var(--fg); opacity: .4; font: 500 12px Indivisible, "SF Pro Display", -apple-system, Inter, sans-serif; }
   </style>
   <script type="importmap">
     { "imports": { "three": "../lib/three.module.js", "three/addons/environments/RoomEnvironment.js": "../lib/RoomEnvironment.js" } }
   </script>
 </head>
 <body>
+  <section class="intro" id="intro"><div class="intro-mark"><span>_prctam</span><img src="../assets/paracet-sticker.png" alt="o"><span>l</span></div><p class="intro-ask">Sick?</p><p class="intro-hint">scroll</p></section>
   <div id="stage">
   <div class="askw" id="askWrap"><p class="ask" id="ask">Sick?</p></div>
   <div class="wm l"><span>_prctam</span></div>
@@ -230,6 +244,6 @@
   </div></div><div class="about-hint">scroll or click to flip</div></section>
   <div class="phone-pop" id="phonePop"><div class="pp">call or text<a href="tel:+918281519726">+91 82815 19726</a><small>click anywhere to close</small></div></div>
   <iframe id="work" title="work" tabindex="-1"></iframe>
-  <script type="module" src="landing.js?v=202611281652"></script>
+  <script type="module" src="landing.js?v=202611281655"></script>
 </body>
 </html>
